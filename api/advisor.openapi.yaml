@@ -20,6 +20,7 @@ paths:
             schema: {$ref: '#/components/schemas/RunStart'}
       responses:
         '201': {description: Прогон начат, content: {application/json: {schema: {$ref: '#/components/schemas/RunInfo'}}}}
+        '400': {description: Недопустимые параметры политики}
         '409': {description: Уже идёт другой прогон, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /v1/runs/{run_id}/finish:
     post:
@@ -119,6 +120,7 @@ paths:
       responses:
         '200': {description: OK}
         '409': {description: Идёт прогон}
+        '400': {description: Недопустимые параметры политики}
   /v1/state:
     get:
       summary: Отладочный снимок состояния
@@ -164,7 +166,7 @@ components:
         status: {type: string, enum: [running, finished]}
     Footprint:
       type: object
-      description: След операции в виде перечисленных партиций.
+      description: След операции в виде партиций или предиката по схеме таблицы.
       properties:
         partitions:
           type: array

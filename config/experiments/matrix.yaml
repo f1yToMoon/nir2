@@ -21,6 +21,7 @@ series:
     scenarios: [S2_compaction_vs_cdc_merge, S4_merge_vs_stream_serializable]
     runs: [{policy: P0}, {policy: P4}]
     concurrency: [mid, high]
+    paired_order: true
 
   stage4_E2_first_half:
     scenarios: [S1_compaction_vs_stream_append, S2_compaction_vs_cdc_merge, S3_compaction_vs_mor_dml,
@@ -28,6 +29,7 @@ series:
     runs: [{policy: P0}, {policy: explore}]
     concurrency: [mid, high]
     seeds: [101, 102]
+    paired_order: true
 
   E1_overhead:
     goal: "AC-5 / H3: накладные расходы прокси и advisor"

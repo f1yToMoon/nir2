@@ -38,6 +38,13 @@ def expand(matrix: dict[str, Any], series: str) -> list[dict[str, Any]]:
                                   + ("-bypass" if routing == "bypass" else ""),
                         "scenario": scen, "policy": r["policy"], "level": lv, "seed": seed,
                         "variant": variant, "routing": routing, "overrides": s.get("overrides")})
+    if s.get("paired_order"):
+        order = {r["policy"]: i for i, r in enumerate(s["runs"])}
+        out.sort(key=lambda r: (
+            s["scenarios"].index(r["scenario"]), s["concurrency"].index(r["level"]),
+            seeds.index(r["seed"]),
+            order[r["policy"]] if seeds.index(r["seed"]) % 2 == 0 else -order[r["policy"]],
+        ))
     return out
 
 

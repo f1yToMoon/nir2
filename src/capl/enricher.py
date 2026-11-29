@@ -239,13 +239,11 @@ class Enricher:
         reader = self._reader if self.read_manifests else empty_footprint
         fp = await asyncio.get_running_loop().run_in_executor(
             self._executor, reader, job.manifest_list, job.snapshot_id, keep_paths)
-        now_ms = time.time() * 1000
         totals = fp.totals()
         event = {
             "run_id": job.run_id, "table": job.table, "snapshot_id": job.snapshot_id,
             "parent_snapshot_id": job.parent_snapshot_id, "sequence_number": job.sequence_number,
             "committed_at": job.committed_at_ms / 1000.0, "iceberg_op": job.iceberg_op,
-            "enriched_at": now_ms / 1000.0,
             "op_class": job.op_class, "op_class_source": job.op_class_source, "op_id": job.op_id,
             "writer_class": job.writer_class or "unknown", "writer_id": job.writer_id,
             "totals": totals,
@@ -258,6 +256,10 @@ class Enricher:
                 for p in fp.partitions.values()
             ],
         }
+        now_ms = time.time() * 1000
+        event["enriched_at"] = now_ms / 1000.0
+        if self._state is not None:
+            self._state.add_commit_event(event)
         self._telemetry.write("commit_events", {
             "run_id": job.run_id, "table_name": job.table, "snapshot_id": job.snapshot_id,
             "parent_snapshot_id": job.parent_snapshot_id, "sequence_number": job.sequence_number,
@@ -275,8 +277,6 @@ class Enricher:
                 "removed_delete_files": p.removed_delete_files, "added_bytes": p.added_bytes,
                 "deleted_file_paths": p.deleted_file_paths if keep_paths else None,
             })
-        if self._state is not None:
-            self._state.add_commit_event(event)
         self.published += 1
         metrics.ENRICH_TOTAL.labels(result="ok").inc()
         metrics.ENRICH_LAG.observe(max(0.0, (now_ms - job.committed_at_ms) / 1000.0))

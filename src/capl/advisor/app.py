@@ -71,7 +71,8 @@ class SlotRequest(BaseModel):
 
 
 def build_advisor_app(svc: ProxyService, advisor: DebugHoldAdvisor,
-                      flush: Callable[[], Awaitable[None]] | None = None) -> FastAPI:
+                      flush: Callable[[], Awaitable[None]] | None = None,
+                      s3_properties: dict[str, str] | None = None) -> FastAPI:
     app = FastAPI(title="CAPL Advisor", docs_url=None)
     gates = svc.gates
 
@@ -82,7 +83,7 @@ def build_advisor_app(svc: ProxyService, advisor: DebugHoldAdvisor,
             await flush()
 
     app.include_router(LaunchAdvisor(svc.cfg, svc.state, svc.telemetry, flush_run,
-                                    advisor.check_available).router)
+                                    advisor.check_available, s3_properties or {}).router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:

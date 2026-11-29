@@ -116,7 +116,8 @@ def build_service(cfg: CaplConfig, env: dict[str, str] | None = None, client: An
     svc = ProxyService(cfg, client or make_upstream_client(cfg), gates, advisor, telemetry, enr, state)
     flush = getattr(telemetry, "flush", None)
     return Service(cfg, svc, advisor, telemetry, enr, build_proxy_app(svc),
-                   build_advisor_app(svc, advisor, flush), build_metrics_app())
+                   build_advisor_app(svc, advisor, flush, s3_properties(cfg, env)),
+                   build_metrics_app())
 
 
 async def _serve(app: Any, port: int) -> None:

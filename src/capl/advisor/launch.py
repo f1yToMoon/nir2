@@ -1,6 +1,7 @@
 """Run and intent lifecycle for the launch API."""
 from __future__ import annotations
 
+import asyncio
 import time
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable
@@ -11,10 +12,13 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel, Field, FiniteFloat
+from pydantic import BaseModel, Field, FiniteFloat, ValidationError
+from pyiceberg.catalog.rest import RestCatalog
+from pyiceberg.exceptions import NoSuchTableError
 
-from capl.config import CaplConfig
+from capl.config import CaplConfig, PolicySettings
 from capl.conflicts import ConflictContext, ConflictMatrix
+from capl.enricher import partition_to_str
 from capl.features import CommitObservation, recent_conflicts
 from capl.policies import ActionName, Context, PolicyName, decide
 from capl.state import StateStore
@@ -135,6 +139,7 @@ class FinishRequest(BaseModel):
 class _Intent:
     request: IntentRequest
     decision: Decision
+    submitted: IntentRequest
     started: StartRequest | None = None
     progress: Heartbeat | None = None
     finished: FinishRequest | None = None
@@ -145,12 +150,16 @@ class LaunchAdvisor:
     def __init__(
         self, cfg: CaplConfig, state: StateStore, telemetry: TelemetrySink,
         flush: Callable[[], Awaitable[object]], check_available: Callable[[], Awaitable[None]],
+        s3_properties: dict[str, str],
     ) -> None:
         self.cfg = cfg
         self.state = state
         self.telemetry = telemetry
         self.flush = flush
         self.check_available = check_available
+        self.s3_properties = s3_properties
+        self.default_settings = cfg.policy
+        self.run_settings = cfg.policy
         matrix_path = Path(__file__).resolve().parents[3] / "config" / "conflict_matrix.yaml"
         self.matrix = ConflictMatrix(matrix_path if matrix_path.is_file()
                                      else Path("/config/conflict_matrix.yaml"))
@@ -175,6 +184,7 @@ class LaunchAdvisor:
         if self.run is not None and (self.run != req or self.finishing):
             raise HTTPException(409, "another run is active")
         if self.run is None:
+            self.run_settings = self._settings(req)
             self.state.reset()
             self.intents.clear()
             self.run = req
@@ -211,17 +221,40 @@ class LaunchAdvisor:
             raise HTTPException(404, "intent not found")
         return self.intents[intent_id]
 
+    def _settings(self, req: PolicyConfig) -> PolicySettings:
+        values = self.default_settings.model_dump(by_alias=True)
+        try:
+            for key, value in req.policy_params.items():
+                if key not in {"P2", "P3", "P4", "explore", "debt", "max_deferrals", "delay_grid_s"}:
+                    raise ValueError(f"unsupported policy parameter: {key}")
+                base = values[key]
+                values[key] = ({**base, **value}
+                               if isinstance(base, dict) and isinstance(value, dict) else value)
+            return PolicySettings.model_validate({**values, "active": req.policy})
+        except (ValidationError, ValueError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    def _resolve_predicate(self, name: str, predicate: str) -> list[str]:
+        catalog = RestCatalog("advisor", uri=self.cfg.proxy.upstream_uri, **self.s3_properties)
+        table = catalog.load_table(name)
+        specs = table.specs()
+        return sorted({
+            partition_to_str(dict(zip(
+                (field.name for field in specs[task.file.spec_id].fields),
+                task.file.partition, strict=True,
+            )))
+            for task in table.scan(row_filter=predicate).plan_files()
+        })
+
     def _decide(self, req: IntentRequest, run: RunStart, kind: str, deferrals: int,
                 health: HealthObservation | None) -> Decision:
         at = time.time()
         day = run.logical_today or datetime.fromtimestamp(at, UTC).date()
-        if req.footprint.predicate is not None:
-            raise HTTPException(400, "explicit partitions are required")
         if health is not None and health.available_at > at:
             raise HTTPException(400, "health observation is from the future")
         table = self.state.tables.get(req.table)
         op_class = "overwrite_opts" if req.op_type == "overwrite" and req.isolation else req.op_type
-        window_s = self.cfg.policy.reactive.recent_window_s
+        window_s = self.run_settings.reactive.recent_window_s
         conflicts = recent_conflicts(
             self.matrix, ConflictContext(op_class, req.isolation or "serializable", req.format_version),
             req.footprint.partitions,
@@ -234,7 +267,7 @@ class LaunchAdvisor:
                       req.narrowable, day, at, run_start, req.sla_deadline, deferrals,
                       health.debt if health is not None else None, conflicts, run.seed)
         try:
-            choice = decide(run.policy, ctx, self.cfg.policy)
+            choice = decide(run.policy, ctx, self.run_settings)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
         action = choice.action
@@ -269,11 +302,28 @@ class LaunchAdvisor:
         run = self._run(req.run_id)
         old = self.intents.get(req.op_id)
         if old is not None:
-            if old.request != req:
+            if old.submitted != req:
                 raise HTTPException(400, "op_id is already used by a different intent")
             return old.decision
+        submitted = req
+        if req.footprint.predicate is not None:
+            if req.footprint.partitions:
+                raise HTTPException(400, "specify either a predicate or explicit partitions")
+            try:
+                parts = await asyncio.to_thread(self._resolve_predicate, req.table, req.footprint.predicate)
+            except (ValueError, NoSuchTableError) as exc:
+                raise HTTPException(400, str(exc)) from exc
+            if self._run(req.run_id) is not run:
+                raise HTTPException(400, "run ended during footprint resolution")
+            old = self.intents.get(req.op_id)
+            if old is not None:
+                if old.submitted != submitted:
+                    raise HTTPException(400, "op_id is already used by a different intent")
+                return old.decision
+            req = req.model_copy(update={"footprint": Footprint(
+                partitions=parts, files_est=req.footprint.files_est)})
         decision = self._decide(req, run, "intent", 0, req.health)
-        self.intents[req.op_id] = _Intent(req, decision)
+        self.intents[req.op_id] = _Intent(req, decision, submitted)
         return decision
 
     async def reevaluate(self, intent_id: str, health: HealthObservation | None = None) -> Decision:
@@ -327,7 +377,7 @@ class LaunchAdvisor:
         await self.check_available()
         if self.run is not None:
             raise HTTPException(409, "run is active")
-        self.cfg.policy.active = req.policy
+        self.default_settings = self._settings(req)
         return {"policy": req.policy}
 
     async def risk(self, namespace: str, table: str, op_type: OpType = "rewrite_data",
@@ -335,7 +385,8 @@ class LaunchAdvisor:
         await self.check_available()
         name, at = f"{namespace}.{table}", time.time()
         state = self.state.tables.get(name)
-        window_s = self.cfg.policy.reactive.recent_window_s
+        window_s = (self.run_settings if self.run is not None else
+                    self.default_settings).reactive.recent_window_s
         latest: dict[str, float] = {}
         counts: dict[str, Counter[str]] = defaultdict(Counter)
         if state is not None:

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Sequential execution on the stand. A failed run stops the series and retains its log.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+series="${1:-all}"
+if (( $# )); then shift; fi
+source_paths=(src tests scripts config infra api schemas Makefile pyproject.toml)
+if [ -n "$(git status --porcelain --untracked-files=all -- "${source_paths[@]}")" ]; then
+  echo "Commit implementation and configuration before running a comparison." >&2
+  exit 1
+fi
+run_sha=$(git rev-parse HEAD)
+results=results/stage-4
+mkdir -p "$results/logs" "$results/evidence"
+exec 9>"$results/series.lock"
+flock -n 9
+compose=(docker compose --env-file infra/.env -f infra/docker-compose.yml)
+run_series() {
+  echo "$(date -u +%FT%TZ) $1 $run_sha"
+  if [ "$(git rev-parse HEAD)" != "$run_sha" ]; then
+    echo "HEAD changed between series" >&2
+    return 1
+  fi
+  local key="$1"
+  shift
+  "${compose[@]}" exec -T -e "GIT_SHA=$run_sha" runner python3 -m runner.batch \
+    --matrix config/experiments/matrix.yaml --series "$key" --stop-on-error \
+    --run-logs "$results/logs" --evidence "$results/evidence" "$@"
+}
+case "$series" in
+  all)
+    run_series stage4_p2_check
+    run_series stage4_E3_preliminary
+    run_series stage4_E2_first_half
+    ;;
+  stage4_p2_check|stage4_E3_preliminary|stage4_E2_first_half)
+    run_series "$series" "$@"
+    ;;
+  *)
+    echo "Unknown series: $series" >&2
+    exit 2
+    ;;
+esac
