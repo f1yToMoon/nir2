@@ -45,11 +45,11 @@ def test_main_refuses_finished_invalid_json(monkeypatch: Any, tmp_path: Path,
     path = prepare(tmp_path, run_id, payload)
     db = FinishedDB(run_id)
     monkeypatch.setattr(main, "DB", lambda *_args: db)
-    monkeypatch.setattr(main, "RESULTS_DIR", tmp_path)
     monkeypatch.setattr(main, "build_session", lambda *_a, **_k: pytest.fail("Spark must not start"))
     run = main.Run.__new__(main.Run)
     run.env = SimpleNamespace(pg_dsn="unused", pg_schema="test")
     run.sc, run.args, run.run_id = SimpleNamespace(), SimpleNamespace(force=False), run_id
+    run.results_dir = tmp_path
     run._golden = lambda: ({}, {})
     with pytest.raises((ValueError, SystemExit), match="Cannot resume"):
         run.execute()
@@ -63,10 +63,10 @@ def test_main_skips_valid_result_and_closes_db(monkeypatch: Any, tmp_path: Path)
     path = prepare(tmp_path, run_id, b'{"validation":{"ok":true}}')
     db = FinishedDB(run_id)
     monkeypatch.setattr(main, "DB", lambda *_args: db)
-    monkeypatch.setattr(main, "RESULTS_DIR", tmp_path)
     run = main.Run.__new__(main.Run)
     run.env = SimpleNamespace(pg_dsn="unused", pg_schema="test")
     run.sc, run.args, run.run_id = SimpleNamespace(), SimpleNamespace(force=False), run_id
+    run.results_dir = tmp_path
     run._golden = lambda: ({}, {})
     assert run.execute() == 0
     assert not db.deleted and db.closed
@@ -81,10 +81,10 @@ def test_main_preserves_existing_unfinished_run(monkeypatch: Any, tmp_path: Path
     db = FinishedDB(run_id)
     db.status = status
     monkeypatch.setattr(main, "DB", lambda *_args: db)
-    monkeypatch.setattr(main, "RESULTS_DIR", tmp_path)
     run = main.Run.__new__(main.Run)
     run.env = SimpleNamespace(pg_dsn="unused", pg_schema="test")
     run.sc, run.args, run.run_id = SimpleNamespace(), SimpleNamespace(force=False), run_id
+    run.results_dir = tmp_path
     run._golden = lambda: ({}, {})
     with pytest.raises((ValueError, SystemExit), match="Cannot resume"):
         run.execute()
@@ -101,7 +101,7 @@ def test_batch_finished_result_is_validated(monkeypatch: Any, tmp_path: Path,
     path = prepare(tmp_path, run_id, payload)
     db = FinishedDB(run_id)
     monkeypatch.setattr(db_module, "DB", lambda *_args: db)
-    monkeypatch.setattr(batch, "RESULTS_DIR", tmp_path, raising=False)
+    monkeypatch.setattr(batch, "results_dir", lambda _: tmp_path)
     monkeypatch.setattr(batch.subprocess, "call", lambda *_a, **_k: pytest.fail("must not rerun"))
     matrix = tmp_path / "matrix.yaml"
     matrix.write_text(json.dumps({"series": {"verify": {

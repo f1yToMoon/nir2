@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
 import sys
 import threading
@@ -29,6 +30,7 @@ from typing import Any
 
 import requests
 
+from capl.config import load_config
 from runner import scenario as scn
 from runner.advisor import AdvisorClient, LaunchPlan
 from runner.cost import CostReader
@@ -226,6 +228,15 @@ class Run:
         self.results_dir = results_dir(args.series)
         self.results: dict[str, Any] = {"run_id": self.run_id}
         self._health: HealthSampler | None = None
+        self._direct_started = False
+
+    def _finish_direct(self) -> None:
+        if not self._direct_started:
+            return
+        response = requests.post(f"{self.env.direct_observer_uri}/runs/{self.run_id}/finish", timeout=120)
+        response.raise_for_status()
+        self.results["direct_capture"] = response.json()
+        self._direct_started = False
 
     def _golden(self) -> tuple[dict[str, Any], dict[str, Any]]:
         g = GOLDEN_DIR / f"{golden_name(self.sc)}.json"
@@ -272,6 +283,8 @@ class Run:
             finally:
                 if self.advisor is not None:
                     self.advisor.finish_run()
+                with contextlib.suppress(requests.RequestException):
+                    self._finish_direct()
                 with contextlib.suppress(Exception):
                     spark.stop()
                 db.close()
@@ -279,6 +292,8 @@ class Run:
     def _execute(self, spark: Any, db: DB, gj: dict[str, Any], dg: dict[str, Any]) -> int:
         env, sc, args = self.env, self.sc, self.args
         table = sc.table.name
+        if env.routing == "bypass":
+            requests.get(f"{env.direct_observer_uri}/healthz", timeout=5).raise_for_status()
         # 1. reset: files of earlier runs, golden metadata, S3 latency
         keep = set((GOLDEN_DIR / dg_name(gj)).with_suffix(".keep.txt").read_text().split())
         t = time.monotonic()
@@ -300,6 +315,8 @@ class Run:
         set_s3_latency(env, sc.s3_latency_ms.mean, sc.s3_latency_ms.jitter)
         t0 = now()
         t0m = time.monotonic()
+        capl_config_path = REPO / "config/capl.yaml"
+        policy_cfg = load_config(capl_config_path).policy
         db.insert_run({
             "run_id": self.run_id, "scenario": sc.name, "policy": args.policy, "policy_params": {},
             "concurrency": args.concurrency, "seed": args.seed, "catalog_impl": env.catalog_impl,
@@ -307,12 +324,17 @@ class Run:
             "params": {"variant": args.variant, "size": sc.profile.size, "routing": env.routing,
                        "series": args.series, "scenario": sc.model_dump(mode="json", by_alias=True),
                        "n_intents": len(self.intents), "golden": gj, "gc": gc,
+                       "capl_config_sha256": hashlib.sha256(capl_config_path.read_bytes()).hexdigest(),
                        "table_properties": load_table_state(env, table).metadata["properties"]},
             "started_at": t0, "status": "running"})
         if self.advisor is not None:
             self.advisor.start_run({"run_id": self.run_id, "scenario": sc.name, "policy": args.policy,
                                     "seed": args.seed, "started_at": t0.timestamp(),
                                     "logical_today": sc.table.logical_today.isoformat()})
+        if env.routing == "bypass":
+            response = requests.post(f"{env.direct_observer_uri}/runs/{self.run_id}", timeout=5)
+            response.raise_for_status()
+            self._direct_started = True
         cost = CostReader(spark, env.spark_ui_port)
         health = self._health = HealthSampler(spark, env, db, self.run_id, table,
                                              sc.runner.health_sample_interval_s)
@@ -402,6 +424,18 @@ class Run:
         if self.advisor is not None:
             self.advisor.finish_run()
             self.results["advisor_errors"] = self.advisor.errors
+        self._finish_direct()
+        if env.routing == "bypass":
+            measured, = db.query(
+                "SELECT count(*) AS attempts, count(DISTINCT new_snapshot_id)"
+                " FILTER (WHERE http_status BETWEEN 200 AND 299) AS snapshots,"
+                " bool_and(observation_source = 'direct_capture') AS source_ok"
+                " FROM {s}.commit_attempts WHERE run_id = %s AND table_name = %s", [self.run_id, table])
+            direct = self.results["direct_capture"]
+            direct["db"] = measured
+            direct["ok"] = bool(direct["ok"] and measured["source_ok"]
+                                and measured["attempts"] == direct["attempts"]
+                                and measured["snapshots"] == direct["snapshots"] > 0)
         log("writers stopped", flink=flink_out)
         # 7. finalize operations, invariants, orphans
         self._footprints_executed(db)
@@ -450,15 +484,29 @@ class Run:
                          if r.get("outcome") in ("error", "commit_unknown", "history_unresolved")]
         footprint_errors = [r["op_id"] for r in ops_rows if r.get("footprint_executed")
                             and not set(r["footprint_executed"]) <= set(r["footprint_started"])]
+        from runner.stage4_checks import check_decisions, check_p2
+
+        if self.advisor is not None:
+            decisions = db.query("SELECT * FROM {s}.decisions WHERE run_id = %s ORDER BY at",
+                                 [self.run_id])
+            self.results["decisions"] = check_decisions(ops_rows, decisions, args.policy,
+                                                        policy_cfg.explore.epsilon)
+        if args.series == "stage4_p2_check":
+            self.results["p2_check"] = check_p2(ops_rows, sc.table.logical_today,
+                                                policy_cfg.static.min_partition_age_days)
+        cpu_ok = sum(r.get("cpu_ms") or 0 for r in ops_rows) <= app_totals["cpu_ms"]
         self.results["validation"] = {
             "ok": bool(inv_res.get("ok")) and self.results["stream_freshness"]["complete"]
                   and not incomplete_cost and not runner_errors and not health.errors
                   and coverage['ok'] and metadata_inventory['complete']
                   and not self.results.get("advisor_errors") and not footprint_errors
+                  and (env.routing != "bypass" or bool(self.results["direct_capture"]["ok"]))
+                  and self.results.get("decisions", {}).get("ok", True)
+                  and self.results.get("p2_check", {}).get("ok", True) and cpu_ok
                   and all(not feed.errors for feed in feeds)
                   and all(fl["final_lag"] == 0 for fl in flink_out),
             "incomplete_cost": incomplete_cost, "runner_errors": runner_errors,
-            "footprint_errors": footprint_errors}
+            "footprint_errors": footprint_errors, "cpu_accounting_ok": cpu_ok}
         from analysis.metrics import compute_summary
         summ = compute_summary(db, self.run_id, extra=self.results)
         self.results["summary"] = summ
@@ -529,9 +577,7 @@ class Run:
                 s=_dur(rec.row), cpu_s=round((rec.row.get("cpu_ms") or 0) / 1000, 1))
 
     def _footprints_executed(self, db: DB) -> None:
-        """footprint_executed = partitions of the operation's snapshots (proxy journal)."""
-        if self.env.routing != "proxy":
-            return
+        """Resolve executed partitions from the journal of the selected catalog route."""
         deadline = time.monotonic() + 120
         for rec in self.records:
             r = rec.row

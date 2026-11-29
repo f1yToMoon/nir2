@@ -19,6 +19,8 @@ class Env:
     proxy_uri: str = field(default_factory=lambda: _env("CAPL_PROXY_URI", "http://capl:8180"))
     advisor_uri: str = field(default_factory=lambda: _env("CAPL_ADVISOR_URI", "http://capl:8190"))
     direct_uri: str = field(default_factory=lambda: _env("CATALOG_DIRECT_URI", "http://catalog:8181"))
+    direct_observer_uri: str = field(default_factory=lambda: _env(
+        "DIRECT_OBSERVER_URI", "http://catalog:8191"))
     warehouse: str = field(default_factory=lambda: _env("WAREHOUSE", "s3://warehouse/"))
     s3_endpoint: str = field(default_factory=lambda: _env("S3_ENDPOINT", "http://toxiproxy:18333"))
     toxiproxy_api: str = field(default_factory=lambda: _env("TOXIPROXY_API", "http://toxiproxy:8474"))

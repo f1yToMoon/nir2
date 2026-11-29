@@ -234,6 +234,32 @@ services:
     ports:
       - "8082:8082"
 
+  direct-observer:
+    profiles: [direct-observer]
+    image: nir/direct-observer:dev
+    build:
+      context: ..
+      dockerfile: infra/capl/direct-observer.Dockerfile
+    depends_on:
+      catalog: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    network_mode: service:catalog
+    environment:
+      <<: *aws-env
+      CAPL_CONFIG: /config/capl.yaml
+      CAPL_PG_DSN: ${CAPL_PG_DSN}
+      CAPL_S3_ENDPOINT: ${CAPL_S3_ENDPOINT}
+      DIRECT_JOURNAL_DIR: /evidence
+    volumes:
+      - ../config:/config:ro
+      - ../results/stage-4/direct:/evidence
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8191/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *default-logging
+
   runner:
     image: nir/spark:dev
     build: *spark-build

@@ -187,4 +187,6 @@ class StreamFreshness:
                 if len(samples) and complete else None, "errors": self.errors[:20],
                 "unresolved_snapshots": dict(self._unresolved), "n_snapshots": self.n_snapshots,
                 "observer_cpu_s": self.cpu_s,
-                "clock": "producer UTC time.time → successful commit_attempts.responded_at"}
+                "clock": ("producer UTC time.time → successful response observed at catalog interface"
+                          if self.env.routing == "bypass" else
+                          "producer UTC time.time → successful commit_attempts.responded_at")}

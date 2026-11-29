@@ -48,8 +48,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--run-logs", type=Path)
     ap.add_argument("--evidence", type=Path)
+    ap.add_argument("--stop-on-error", action="store_true")
+    ap.add_argument("--only", help="run one pre-registered cell by its run ID")
+    ap.add_argument("--run-suffix", default="", help="use a new run ID when retaining a failed attempt")
     args = ap.parse_args(argv)
     runs = expand(yaml.safe_load(Path(args.matrix).read_text()), args.series)
+    if args.only is not None:
+        runs = [r for r in runs if r["run_id"] == args.only]
+        if not runs:
+            ap.error("--only must match a run ID in the selected series")
+    if args.run_suffix:
+        if not all(c.isascii() and (c.isalnum() or c in "-_") for c in args.run_suffix):
+            ap.error("--run-suffix must contain only letters, digits, - or _")
+        for r in runs:
+            r["run_id"] += args.run_suffix
     if args.dry_run:
         for run in runs:
             print(run)
@@ -87,9 +99,14 @@ def main(argv: list[str] | None = None) -> int:
         rc |= code
         if args.evidence is not None and (results_dir(args.series) / f"{r['run_id']}.json").is_file():
             root = Path(__file__).resolve().parents[2]
-            rc |= subprocess.call([sys.executable, str(root / "scripts/stage3_artifacts.py"),
-                                   "--runs", r["run_id"], "--out", str(args.evidence),
-                                   "--results-dir", str(results_dir(args.series))])
+            export = [sys.executable, str(root / "scripts/stage3_artifacts.py"),
+                      "--runs", r["run_id"], "--out", str(args.evidence),
+                      "--results-dir", str(results_dir(args.series))]
+            if args.run_logs is not None:
+                export.extend(["--log-dir", str(args.run_logs)])
+            rc |= subprocess.call(export)
+        if rc and args.stop_on_error:
+            return rc
     return rc
 
 

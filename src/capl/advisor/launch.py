@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -10,7 +11,7 @@ from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat
 
 from capl.config import CaplConfig
 from capl.conflicts import ConflictContext, ConflictMatrix
@@ -41,7 +42,7 @@ class RunStart(PolicyConfig):
     seed: int
     model_version: str | None = None
     logical_today: date | None = None
-    started_at: float | None = None
+    started_at: FiniteFloat | None = None
 
 
 class RunInfo(BaseModel):
@@ -57,7 +58,7 @@ class Footprint(BaseModel):
 
 
 class HealthObservation(BaseModel):
-    available_at: float
+    available_at: FiniteFloat
     debt: float | None = Field(default=None, ge=0, le=1)
 
 
@@ -73,8 +74,8 @@ class IntentRequest(BaseModel):
     rows_est: Nonnegative = 0
     narrowable: bool = False
     priority: int = 0
-    sla_deadline: float | None = None
-    submitted_at: float | None = None
+    sla_deadline: FiniteFloat | None = None
+    submitted_at: FiniteFloat | None = None
     health: HealthObservation | None = None
     partition_bytes: dict[str, Nonnegative] = Field(default_factory=dict)
     format_version: Literal[2, 3] = 2
@@ -105,13 +106,13 @@ class Decision(BaseModel):
 
 class StartRequest(BaseModel):
     slot: str
-    started_at: float
+    started_at: FiniteFloat
     footprint: Footprint | None = None
     spark_job_group: str | None = None
 
 
 class Heartbeat(BaseModel):
-    at: float
+    at: FiniteFloat
     progress: float = Field(ge=0, le=1)
     tasks_done: Nonnegative | None = None
     tasks_total: Nonnegative | None = None
@@ -119,8 +120,8 @@ class Heartbeat(BaseModel):
 
 class FinishRequest(BaseModel):
     outcome: Outcome
-    finished_at: float
-    commit_requested_at: float | None = None
+    finished_at: FiniteFloat
+    commit_requested_at: FiniteFloat | None = None
     attempts: Nonnegative | None = None
     cpu_ms: Nonnegative | None = None
     run_ms: Nonnegative | None = None
@@ -228,8 +229,9 @@ class LaunchAdvisor:
              for r in table.commits if r.run_id == req.run_id) if table is not None else (),
             at, window_s,
         )
+        run_start = run.started_at if run.started_at is not None else at
         ctx = Context(str(req.operation_seed), req.op_type, tuple(req.footprint.partitions),
-                      req.narrowable, day, at, run.started_at or at, req.sla_deadline, deferrals,
+                      req.narrowable, day, at, run_start, req.sla_deadline, deferrals,
                       health.debt if health is not None else None, conflicts, run.seed)
         try:
             choice = decide(run.policy, ctx, self.cfg.policy)
@@ -329,7 +331,21 @@ class LaunchAdvisor:
         return {"policy": req.policy}
 
     async def risk(self, namespace: str, table: str, op_type: OpType = "rewrite_data",
-                   duration_s: float = 300) -> dict[str, object]:
+                   duration_s: FiniteFloat = 300) -> dict[str, object]:
         await self.check_available()
-        return {"table": f"{namespace}.{table}", "at": time.time(), "op_type": op_type,
-                "duration_s": duration_s, "partitions": []}
+        name, at = f"{namespace}.{table}", time.time()
+        state = self.state.tables.get(name)
+        window_s = self.cfg.policy.reactive.recent_window_s
+        latest: dict[str, float] = {}
+        counts: dict[str, Counter[str]] = defaultdict(Counter)
+        if state is not None:
+            for row in state.commits:
+                if at - window_s <= row.t < at and row.available_at <= at:
+                    for part in row.partitions:
+                        counts[part][row.op_class] += 1
+                        latest[part] = max(row.t, latest.get(part, row.t))
+        partitions = [{"partition": p, "last_commit_at": latest[p],
+                       "lambda_by_class": {c: n / window_s for c, n in counts[p].items()}}
+                      for p in sorted(counts)]
+        return {"table": name, "at": at, "op_type": op_type,
+                "duration_s": duration_s, "partitions": partitions}

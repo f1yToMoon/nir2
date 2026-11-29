@@ -19,6 +19,7 @@ def test_run_releases_health_before_spark_and_db(monkeypatch, tmp_path, failure)
     run.intents = []
     run._health = None
     run.advisor = SimpleNamespace(finish_run=lambda: calls.append('advisor'))
+    run._direct_started = False
     run._golden = lambda: ({}, {})
     db = SimpleNamespace(migrate=lambda: None, query=lambda *_a: [], delete_run=lambda *_a: None,
                          update_run=lambda *_a, **_kw: None, close=lambda: calls.append('db'))

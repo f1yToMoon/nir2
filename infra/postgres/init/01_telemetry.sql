@@ -122,7 +122,8 @@ BEGIN
         op_class_source  text,          -- op_id | body
         summary          jsonb,
         error_type       text,          -- из тела ответа (CommitFailedException и т. п.)
-        removed_snapshot_ids bigint[]   -- снапшоты, удалённые коммитом expire (этап 3, base_expired)
+        removed_snapshot_ids bigint[],  -- снапшоты, удалённые коммитом expire (этап 3, base_expired)
+        observation_source text
       );
       CREATE INDEX IF NOT EXISTS ca_run_idx ON %1$I.commit_attempts(run_id, received_at);
 

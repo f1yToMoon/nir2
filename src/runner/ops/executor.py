@@ -449,6 +449,10 @@ class OpExecutor:
             # confined to this operation's fresh session. The admin lake catalog
             # stays uncached for planning sources and exact time-travel effects.
             ctx.spark.conf.set(f"spark.sql.catalog.{slot}.cache-enabled", "true")
+            if ctx.env.routing == "bypass":
+                prefix = f"spark.sql.catalog.{slot}.header"
+                ctx.spark.conf.set(f"{prefix}.X-CAPL-Op-Id", intent.op_id)
+                ctx.spark.conf.set(f"{prefix}.X-CAPL-Op-Type", intent.op_type)
             try:
                 stt = load_table_state(ctx.env, ctx.table)
                 planning = stt.current_snapshot_id
@@ -502,7 +506,7 @@ class OpExecutor:
                     row["error_class"] = root_iceberg_exception(exc_text) or _java_exc(exc_text)
                     row["error_message"] = exc_text[:4000]
                 self._attempts(row)
-                if row["outcome"] == "committed" and ctx.env.routing == "proxy" and not row.get("attempts"):
+                if row["outcome"] == "committed" and not row.get("attempts"):
                     row["outcome"] = "noop"
                 c = ctx.cost.read(intent.op_id, allow_empty=row["outcome"] == "noop")
                 row["cpu_ms"], row["run_ms"] = c.cpu_ms, c.run_ms
@@ -524,9 +528,7 @@ class OpExecutor:
         return OpResult(row, jr)
 
     def _attempts(self, row: dict[str, Any]) -> None:
-        """Commit attempts of the operation from the proxy journal (op_id binding of the slot)."""
-        if self.ctx.env.routing != "proxy":
-            return
+        """Commit attempts attributed by the proxy slot or the direct client header."""
         att: list[dict[str, Any]] = []
         for _ in range(20):
             att = self.ctx.db.attempts_for_op(row["op_id"])

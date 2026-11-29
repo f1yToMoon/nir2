@@ -93,6 +93,7 @@ def main() -> None:
     parser.add_argument("--runs", nargs="+", required=True)
     parser.add_argument("--out", type=Path, default=REPO / "results" / "stage-3" / "evidence")
     parser.add_argument("--results-dir", type=Path, default=REPO / "results" / "stage-3" / "runs")
+    parser.add_argument("--log-dir", type=Path)
     args = parser.parse_args()
     root = args.out
     root.mkdir(parents=True, exist_ok=True)
@@ -133,6 +134,13 @@ def main() -> None:
                                'uncompressed_sha256': hashlib.sha256(gzip.decompress(raw)).hexdigest()}
             result = args.results_dir / f"{rid}.json"
             save_bytes(target, "run-result.json.gz", result.read_bytes(), 1, files)
+            if args.log_dir is not None:
+                raw = (args.log_dir / f"{rid}.log").read_bytes()
+                save_bytes(target, "runner.log.gz", raw, len(raw.splitlines()), files)
+            direct = args.results_dir.parent / "direct" / f"{rid}.jsonl"
+            if direct.is_file():
+                raw = direct.read_bytes()
+                save_bytes(target, "direct.jsonl.gz", raw, len(raw.splitlines()), files)
             golden = run[0]["params"]["golden"]["data"]
             if golden not in ("_data.json", "_data_lite.json"):
                 raise ValueError(f"unexpected golden data filename: {golden!r}")
