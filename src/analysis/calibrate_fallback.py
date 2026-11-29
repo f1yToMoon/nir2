@@ -64,9 +64,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--reference-config", required=True, type=Path)
+    parser.add_argument("--replacements", type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    runs, excluded = load_runs(args.evidence)
+    runs, excluded = load_runs(args.evidence, args.replacements)
     result = calibrate(runs, read_analytic(args.reference_config))
     result["excluded_runs"] = excluded
     args.out.parent.mkdir(parents=True, exist_ok=True)

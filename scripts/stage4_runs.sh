@@ -15,6 +15,10 @@ mkdir -p "$results/logs" "$results/evidence"
 exec 9>"$results/series.lock"
 flock -n 9
 compose=(docker compose --env-file infra/.env -f infra/docker-compose.yml)
+replacement_args=()
+if [ -f "$results/replacements.json" ]; then
+  replacement_args=(--replacements "$results/replacements.json")
+fi
 run_series() {
   echo "$(date -u +%FT%TZ) $1 $run_sha"
   if [ "$(git rev-parse HEAD)" != "$run_sha" ]; then
@@ -25,7 +29,7 @@ run_series() {
   shift
   "${compose[@]}" exec -T -e "GIT_SHA=$run_sha" runner python3 -m runner.batch \
     --matrix config/experiments/matrix.yaml --series "$key" --stop-on-error \
-    --run-logs "$results/logs" --evidence "$results/evidence" "$@"
+    --run-logs "$results/logs" --evidence "$results/evidence" "${replacement_args[@]}" "$@"
 }
 case "$series" in
   all)

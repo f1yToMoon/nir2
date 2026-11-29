@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import requests
 import schemathesis
 import yaml
 from fastapi.testclient import TestClient
@@ -14,6 +15,8 @@ from capl.debt import maintenance_debt
 from capl.main import build_service
 from capl.policies import Context, decide
 from capl.telemetry import NullTelemetry
+from runner.advisor import AdvisorClient
+from runner.env import Env
 
 TODAY = date(2026, 11, 30)
 HOT = "dt=2026-11-29/key_bucket=0"
@@ -137,3 +140,19 @@ def test_reevaluation_uses_latest_health_and_counts_deferrals():
             response = client.post("/v1/intents/i/reevaluate", json={"available_at": retry, "debt": .9})
             assert response.json()["action"] == "run_now"
             assert telemetry.rows["decisions"][-1]["features"]["n_deferrals"] == 1
+
+
+def test_runner_fails_open_on_advisor_timeout(monkeypatch):
+    advisor = AdvisorClient(Env())
+    advisor.run_id = "r"
+
+    def timeout(*_args, **_kwargs):
+        raise requests.Timeout("test timeout")
+
+    monkeypatch.setattr(advisor, "_post", timeout)
+    plan = advisor.decide({"op_id": "r-o", "footprint": {"partitions": [HOT, COLD]}},
+                          {HOT: 123, COLD: 234}, lambda: None)
+    assert plan.action == "run_now"
+    assert plan.selected == plan.requested == [HOT, COLD]
+    assert not plan.registered and plan.decision_id is None
+    assert advisor.errors[0]["phase"] == "decision"

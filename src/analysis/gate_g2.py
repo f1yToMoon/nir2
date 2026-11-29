@@ -55,11 +55,16 @@ class Run:
         return self.info["params"]["series"] == COLLECTION
 
 
-def load_runs(root: Path) -> tuple[list[Run], dict[str, str]]:
+def load_runs(root: Path, replacements: Path | None = None) -> tuple[list[Run], dict[str, str]]:
     manifest = json.loads((root / "manifest.json").read_text())
+    retired = json.loads(replacements.read_text()) if replacements is not None else {}
     qualified, excluded = [], {}
     for run_id in sorted(manifest):
         path = root / run_id
+        if run_id in retired:
+            replacement = retired[run_id]
+            excluded[run_id] = f"{replacement['reason']} → {replacement['replacement']}"
+            continue
         run, = read_json(path, "runs")
         if run["params"]["series"] not in (COLLECTION, COMPARISON):
             continue
@@ -261,9 +266,10 @@ def main() -> None:
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--reference-config", type=Path, required=True)
     parser.add_argument("--matrix", type=Path, default=Path("config/conflict_matrix.yaml"))
+    parser.add_argument("--replacements", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    runs, excluded = load_runs(args.evidence)
+    runs, excluded = load_runs(args.evidence, args.replacements)
     reference, matrix = read_analytic(args.reference_config), ConflictMatrix(args.matrix)
     groups = defaultdict(list)
     outcomes: Counter[str] = Counter()

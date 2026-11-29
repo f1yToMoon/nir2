@@ -27,6 +27,7 @@ from runner.intents import partition_str
 from runner.ops.executor import load_table_state
 
 SMALL_FILE_BYTES = 32 * 1024 * 1024
+DECODER_PROCESSES = 2
 UTC = timezone.utc  # noqa: UP017 — runner image is Python 3.10
 
 
@@ -122,8 +123,9 @@ class HealthSampler:
         # Spawn fresh interpreters: never fork a process containing the Spark JVM.
         # Decode CPU must not contend for the collector's GIL with stream freshness.
         if self._decoder_pool is None:
-            self._decoder_pool = ProcessPoolExecutor(2, mp_context=multiprocessing.get_context('spawn'))
-            ready = [self._decoder_pool.submit(os.getpid) for _ in range(2)]
+            self._decoder_pool = ProcessPoolExecutor(DECODER_PROCESSES,
+                                                     mp_context=multiprocessing.get_context('spawn'))
+            ready = [self._decoder_pool.submit(os.getpid) for _ in range(DECODER_PROCESSES)]
             for task in ready:
                 task.result()
 
@@ -162,18 +164,21 @@ def inspect_partition_files(env: Env, metadata_location: str,
     manifests = snapshot.manifests(table.io)
     missing = [m for m in manifests if m.manifest_path not in cache]
 
-    def inspect_manifest(manifest: Any) -> tuple[str, dict[str, dict[str, int]]]:
+    def read_manifest(manifest: Any) -> bytes:
         with table.io.new_input(manifest.manifest_path).open() as source:
-            payload = source.read()
-        stats = (_partition_file_stats(payload) if decoder_pool is None else
-                 decoder_pool.submit(_partition_file_stats, payload).result())
-        return manifest.manifest_path, stats
+            return source.read()
 
     # Manifest paths are immutable. Cache only their aggregates, never table/current
     # metadata or the snapshot manifest list. Dropped manifests disappear from the sum.
     if missing:
+        # Release the readers before decoding. Batching avoids a separate pool
+        # round-trip for each new manifest when a rewrite publishes dozens at once.
         with ThreadPoolExecutor(8) as pool:
-            cache.update(pool.map(inspect_manifest, missing))
+            payloads = list(pool.map(read_manifest, missing))
+        chunksize = (len(payloads) + DECODER_PROCESSES - 1) // DECODER_PROCESSES
+        decoded = (map(_partition_file_stats, payloads) if decoder_pool is None else
+                   decoder_pool.map(_partition_file_stats, payloads, chunksize=chunksize))
+        cache.update(zip((m.manifest_path for m in missing), decoded, strict=True))
     stats: dict[str, dict[str, int]] = {}
     for manifest in manifests:
         for part, counts in cache[manifest.manifest_path].items():

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import json
 import os
 import subprocess
 import sys
@@ -58,12 +59,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stop-on-error", action="store_true")
     ap.add_argument("--only", help="run one pre-registered cell by its run ID")
     ap.add_argument("--run-suffix", default="", help="use a new run ID when retaining a failed attempt")
+    ap.add_argument("--replacements", type=Path, help="replace archived run IDs without changing parameters")
     args = ap.parse_args(argv)
     runs = expand(yaml.safe_load(Path(args.matrix).read_text()), args.series)
     if args.only is not None:
         runs = [r for r in runs if r["run_id"] == args.only]
         if not runs:
             ap.error("--only must match a run ID in the selected series")
+    if args.replacements is not None:
+        replacements = json.loads(args.replacements.read_text())
+        for r in runs:
+            original = r["run_id"]
+            if original in replacements:
+                new_id = replacements[original]["replacement"]
+                suffix = new_id.removeprefix(original)
+                if not suffix.startswith("-retry") or not suffix[6:].isdigit():
+                    ap.error(f"replacement must append -retryN to {original}")
+                r["run_id"] = new_id
     if args.run_suffix:
         if not all(c.isascii() and (c.isalnum() or c in "-_") for c in args.run_suffix):
             ap.error("--run-suffix must contain only letters, digits, - or _")
@@ -93,7 +105,6 @@ def main(argv: list[str] | None = None) -> int:
         if r["variant"]:
             cmd += ["--variant", r["variant"]]
         if r["overrides"]:
-            import json
             cmd += ["--overrides", json.dumps(r["overrides"])]
         print(" ".join(cmd), flush=True)
         env_vars = {**os.environ, "CATALOG_ROUTING": r["routing"]}
