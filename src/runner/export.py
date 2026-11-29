@@ -13,6 +13,7 @@ import pandas as pd
 TABLES = {
     "runs": "SELECT * FROM {s}.runs WHERE run_id = %s",
     "ops": "SELECT * FROM {s}.ops WHERE run_id = %s",
+    "decisions": "SELECT * FROM {s}.decisions WHERE run_id = %s",
     "commit_attempts": "SELECT * FROM {s}.commit_attempts WHERE run_id = %s",
     "commit_events": "SELECT * FROM {s}.commit_events WHERE run_id = %s",
     "commit_partitions": "SELECT p.* FROM {s}.commit_partitions p JOIN {s}.commit_events e "

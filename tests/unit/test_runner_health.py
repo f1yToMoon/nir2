@@ -156,7 +156,8 @@ def test_manifest_decoder_buffers_once_and_rejects_unknown_enums(monkeypatch: An
             health.inspect_partition_files(Env(), 'metadata', cache)
         return
     expected = {'dt=2026-01-01/key_bucket=0': dict(data_files=2, small_files=2,
-                                                delete_files=2, total_bytes=100)}
+                                                delete_files=2, total_bytes=100,
+                                                data_bytes=30, sub_mib_files=2)}
     assert health.inspect_partition_files(Env(), 'metadata', cache) == expected
     assert health.inspect_partition_files(Env(), 'metadata', cache) == expected
     assert reads == [-1]

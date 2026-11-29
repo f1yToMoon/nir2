@@ -16,6 +16,8 @@ from typing import Any
 
 import numpy as np
 
+from capl.debt import maintenance_debt
+
 WASTED = ("data_conflict", "retry_exhausted", "history_unresolved")
 
 
@@ -45,10 +47,24 @@ def compute_summary(db: Any, run_id: str, extra: dict[str, Any] | None = None) -
            for o in committed if o["finished_at"] and o["commit_requested_at"]]
     delays = [(o["started_at"] - o["intent_at"]).total_seconds() for o in ctl if o["started_at"]]
     sla = sum(1 for o in ctl if o["started_at"] and o["sla_deadline"] and o["started_at"] > o["sla_deadline"])
-    # debt: share of small data files over time
-    hrows = db.query("SELECT at, sum(small_files) AS s, sum(data_files) AS d FROM {s}.table_health "
-                     "WHERE run_id = %s GROUP BY at ORDER BY at", [run_id])
-    debt = [float(r["s"]) / float(r["d"]) for r in hrows if r["d"]]
+    target = int((run["params"].get("table_properties") or {}).get("write.target-file-size-bytes", 2**27))
+    hrows = db.query("SELECT at, small_files, data_files, data_bytes, sub_mib_files "
+                     "FROM {s}.table_health WHERE run_id = %s ORDER BY at", [run_id])
+    from itertools import groupby
+
+    debt_samples = []
+    for at, group in groupby(hrows, key=lambda row: row["at"]):
+        rows = list(group)
+        if any(r["data_bytes"] is None or r["sub_mib_files"] is None for r in rows):
+            denominator = sum(r["data_files"] for r in rows)
+            ratios = {"small_file_ratio": sum(r["small_files"] for r in rows) / denominator
+                      if denominator else None}
+        else:
+            ratios = maintenance_debt(rows, target)
+        debt_samples.append({"at": at, **ratios})
+    debt_metric = ("excess_data_file_share" if run["params"].get("table_properties") is not None
+                   else "small_file_ratio")
+    debt = [float(r[debt_metric]) for r in debt_samples if r.get(debt_metric) is not None]
     orph = db.query("SELECT orphan_bytes FROM {s}.orphan_scan WHERE run_id = %s ORDER BY at DESC LIMIT 1",
                     [run_id])
     meta = db.query("SELECT max(snapshots) AS snaps, max(metadata_bytes) AS mb FROM {s}.table_meta "
@@ -107,6 +123,8 @@ def compute_summary(db: Any, run_id: str, extra: dict[str, Any] | None = None) -
                                    if (extra or {}).get("stream_freshness", {}).get("complete")
                                    else None),
         "detail": {"stream_freshness": (extra or {}).get("stream_freshness"),
+                   "controlled_cpu_s": total_cpu,
+                   "debt_metric": debt_metric, "debt_samples": debt_samples,
                    "outcomes": by_outcome, "per_op": per_type,
                    "background_expire": {"n": len(bg), "d_exec_max_s": max(bg_d) if bg_d else None,
                                          "d_exec_p50_s": _pct(bg_d, 50),

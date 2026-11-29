@@ -65,7 +65,8 @@ def test_sampler_decodes_outside_collector_interpreter(monkeypatch, bad_field):
             return
         sampler.sample()
         assert sampler.partition_stats() == {'dt=2026-01-01/key_bucket=0': dict(
-            data_files=2, small_files=2, delete_files=2, total_bytes=100)}
+            data_files=2, small_files=2, delete_files=2, total_bytes=100,
+            data_bytes=30, sub_mib_files=2)}
         assert reads == [-1]
         assert writes['table_meta'][0]['current_snapshot_id'] == 1
 

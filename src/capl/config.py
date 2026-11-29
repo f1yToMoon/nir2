@@ -106,6 +106,55 @@ class TelemetryConfig(_Section):
     queue_max: int = 100000
 
 
+class DurationCoefficients(BaseModel):
+    a_s: float = Field(ge=0)
+    b_s_per_gb: float = Field(ge=0)
+
+
+class AnalyticConfig(_Section):
+    duration_fallback: dict[str, DurationCoefficients] = Field(default_factory=dict)
+    cost_fallback_cpu_s_per_gb: dict[str, float] = Field(default_factory=dict)
+
+    def estimate(self, op_type: str, bytes_est: int) -> tuple[float, float]:
+        gib = bytes_est / 2**30
+        coeff = self.duration_fallback.get(op_type)
+        duration = coeff.a_s + coeff.b_s_per_gb * gib if coeff else 0.0
+        return duration, gib * self.cost_fallback_cpu_s_per_gb.get(op_type, 0.0)
+
+
+class StaticPartitionConfig(BaseModel):
+    min_partition_age_days: int = Field(default=2, ge=0)
+
+
+class MaintenanceWindowConfig(BaseModel):
+    window_period_s: float = Field(default=1800, gt=0)
+    window_length_s: float = Field(default=300, gt=0)
+
+
+class ReactiveConfig(BaseModel):
+    recent_window_s: float = Field(default=120, gt=0)
+
+
+class ExploreConfig(BaseModel):
+    epsilon: float = Field(default=0.5, ge=0, le=1)
+
+
+class DebtConfig(BaseModel):
+    metric: Literal["excess_data_file_share"] = "excess_data_file_share"
+    max: float = Field(default=0.6, ge=0, le=1)
+
+
+class PolicySettings(_Section):
+    active: str = "P0"
+    max_deferrals: int = Field(default=6, ge=0)
+    delay_grid_s: list[float] = Field(default_factory=lambda: [0., 15., 30., 60., 120., 300., 600.])
+    static: StaticPartitionConfig = Field(default_factory=StaticPartitionConfig, alias="P2")
+    window: MaintenanceWindowConfig = Field(default_factory=MaintenanceWindowConfig, alias="P3")
+    reactive: ReactiveConfig = Field(default_factory=ReactiveConfig, alias="P4")
+    explore: ExploreConfig = Field(default_factory=ExploreConfig)
+    debt: DebtConfig = Field(default_factory=DebtConfig)
+
+
 class CaplConfig(_Section):
     service: ServiceConfig = Field(default_factory=ServiceConfig)
     proxy: ProxyConfig = Field(default_factory=ProxyConfig)
@@ -113,6 +162,8 @@ class CaplConfig(_Section):
     enricher: EnricherConfig = Field(default_factory=EnricherConfig)
     state: StateConfig = Field(default_factory=StateConfig)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
+    analytic: AnalyticConfig = Field(default_factory=AnalyticConfig)
+    policy: PolicySettings = Field(default_factory=PolicySettings)
 
 
 def load_config(path: str | Path | None, env: dict[str, str] | None = None) -> CaplConfig:

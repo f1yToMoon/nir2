@@ -22,6 +22,8 @@ class CommitRecord:
     op_class: str
     writer_id: str | None
     partitions: tuple[str, ...]
+    available_at: float = 0.0
+    run_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -88,6 +90,8 @@ class StateStore:
             t=float(event["committed_at"]), snapshot_id=int(event["snapshot_id"]),
             op_class=str(event["op_class"]), writer_id=event.get("writer_id"),
             partitions=tuple(p["partition"] for p in event.get("partitions", [])),
+            available_at=float(event.get("enriched_at", event["committed_at"])),
+            run_id=event.get("run_id"),
         )
         ts = self.tables.get(event["table"])
         if ts is None:

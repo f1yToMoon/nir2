@@ -1,4 +1,4 @@
-"""Advisor component, stage 2: no policy yet.
+"""Advisor launch API and the diagnostic controls used by the proxy checks.
 
 Hold decisions come from gates armed by the test endpoint POST /v1/debug/hold (tz/06 step 2.6).
 A fault flag emulates an unavailable / slow / failing advisor to check fail-open (step 2.7).
@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from capl.advisor.launch import LaunchAdvisor
 from capl.proxy.app import CommitContext, HoldAdvisor, HoldDecision, ProxyService
 from capl.proxy.hold import HoldGates
 
@@ -40,6 +42,14 @@ class DebugHoldAdvisor(HoldAdvisor):
             return HoldDecision(hold=True, max_ms=self.gates.max_ms_limit, reason="debug")
         return HoldDecision(hold=False)
 
+    async def check_available(self) -> None:
+        if self.fault == "down":
+            raise HTTPException(503, "advisor down")
+        if self.fault == "error":
+            raise HTTPException(500, "advisor error")
+        if self.fault == "slow":
+            await asyncio.sleep(10)
+
 
 class HoldRequest(BaseModel):
     slot: str
@@ -60,13 +70,23 @@ class SlotRequest(BaseModel):
     op_type: str | None = None      # class of the operation (conflict_matrix op_classes)
 
 
-def build_advisor_app(svc: ProxyService, advisor: DebugHoldAdvisor, flush: Any = None) -> FastAPI:
-    app = FastAPI(title="CAPL Advisor (stage-2 stub)", docs_url=None)
+def build_advisor_app(svc: ProxyService, advisor: DebugHoldAdvisor,
+                      flush: Callable[[], Awaitable[None]] | None = None) -> FastAPI:
+    app = FastAPI(title="CAPL Advisor", docs_url=None)
     gates = svc.gates
+
+    async def flush_run() -> None:
+        if svc.enricher is not None:
+            await svc.enricher.join()
+        if flush is not None:
+            await flush()
+
+    app.include_router(LaunchAdvisor(svc.cfg, svc.state, svc.telemetry, flush_run,
+                                    advisor.check_available).router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:
-        return {"status": "ok", "stage": "2", "upstream": svc.cfg.proxy.upstream_uri,
+        return {"status": "ok", "stage": "4", "upstream": svc.cfg.proxy.upstream_uri,
                 "mode": svc.mode, "advisor_fault": advisor.fault}
 
     @app.get("/v1/state")
@@ -160,10 +180,7 @@ def build_advisor_app(svc: ProxyService, advisor: DebugHoldAdvisor, flush: Any =
     @app.post("/v1/debug/flush")
     async def flush_all() -> dict[str, Any]:
         """Wait for the enricher queue and write queued telemetry (tests, end of run)."""
-        if svc.enricher is not None:
-            await svc.enricher.join()
-        if flush is not None:
-            await flush()
+        await flush_run()
         return {"enriched": svc.enricher.published if svc.enricher else 0,
                 "enrich_failed": svc.enricher.failed if svc.enricher else 0}
 

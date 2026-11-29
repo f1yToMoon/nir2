@@ -18,6 +18,7 @@ def test_run_releases_health_before_spark_and_db(monkeypatch, tmp_path, failure)
     run.journal_dir = tmp_path / run.run_id
     run.intents = []
     run._health = None
+    run.advisor = SimpleNamespace(finish_run=lambda: calls.append('advisor'))
     run._golden = lambda: ({}, {})
     db = SimpleNamespace(migrate=lambda: None, query=lambda *_a: [], delete_run=lambda *_a: None,
                          update_run=lambda *_a, **_kw: None, close=lambda: calls.append('db'))
@@ -37,4 +38,4 @@ def test_run_releases_health_before_spark_and_db(monkeypatch, tmp_path, failure)
             run.execute()
     else:
         assert run.execute() == 0
-    assert calls == ['health', 'spark', 'db']
+    assert calls == ['health', 'advisor', 'spark', 'db']

@@ -92,6 +92,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", nargs="+", required=True)
     parser.add_argument("--out", type=Path, default=REPO / "results" / "stage-3" / "evidence")
+    parser.add_argument("--results-dir", type=Path, default=REPO / "results" / "stage-3" / "runs")
     args = parser.parse_args()
     root = args.out
     root.mkdir(parents=True, exist_ok=True)
@@ -130,7 +131,7 @@ def main() -> None:
                 (target / name).write_bytes(raw)
                 files[name] = {'rows': 1, 'sha256': digest(target / name),
                                'uncompressed_sha256': hashlib.sha256(gzip.decompress(raw)).hexdigest()}
-            result = REPO / "results" / "stage-3" / "runs" / f"{rid}.json"
+            result = args.results_dir / f"{rid}.json"
             save_bytes(target, "run-result.json.gz", result.read_bytes(), 1, files)
             golden = run[0]["params"]["golden"]["data"]
             if golden not in ("_data.json", "_data_lite.json"):

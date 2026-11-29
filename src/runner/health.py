@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from itertools import pairwise
 from typing import Any
 
+from capl.debt import ONE_MIB
 from runner.db import DB
 from runner.env import Env
 from runner.intents import partition_str
@@ -50,6 +51,7 @@ class HealthSampler:
         self.run_id, self.table, self.interval_s = run_id, table, interval_s
         self._stats: dict[str, dict[str, int]] = {}
         self._stats_at = 0.0
+        self._available_at: datetime | None = None
         self._sample_started_monotonic = 0.0
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -77,6 +79,7 @@ class HealthSampler:
             finished = datetime.now(UTC)
             self.n += 1
             self._stats, self._stats_at = stats, time.monotonic()
+            self._available_at = finished
             self.sample_times.append(finished)
             self.metadata_locations.add(st.metadata_location)
             provenance = {"sample_started_at": started, "metadata_observed_at": observed,
@@ -95,6 +98,10 @@ class HealthSampler:
         if time.monotonic() - self._stats_at > max_age_s:
             self.sample()
         return dict(self._stats)
+
+    def observation(self) -> tuple[dict[str, dict[str, int]], datetime | None]:
+        with self._lock:
+            return dict(self._stats), self._available_at
 
     def _loop(self) -> None:
         deadline = (self._sample_started_monotonic or time.monotonic()) + self.interval_s
@@ -170,10 +177,15 @@ def inspect_partition_files(env: Env, metadata_location: str,
     stats: dict[str, dict[str, int]] = {}
     for manifest in manifests:
         for part, counts in cache[manifest.manifest_path].items():
-            value = stats.setdefault(part, dict(data_files=0, small_files=0, delete_files=0, total_bytes=0))
+            value = stats.setdefault(part, _empty_file_stats())
             for key, count in counts.items():
                 value[key] += count
     return stats
+
+
+def _empty_file_stats() -> dict[str, int]:
+    return dict(data_files=0, small_files=0, delete_files=0, total_bytes=0, data_bytes=0,
+                sub_mib_files=0)
 
 
 def _partition_file_stats(payload: bytes) -> dict[str, dict[str, int]]:
@@ -194,11 +206,13 @@ def _partition_file_stats(payload: bytes) -> dict[str, dict[str, int]]:
         label = labels.get(key)
         if label is None:
             label = labels[key] = partition_str(*key)
-        v = grouped.setdefault(label, dict(data_files=0, small_files=0, delete_files=0, total_bytes=0))
+        v = grouped.setdefault(label, _empty_file_stats())
         size = int(file['file_size_in_bytes'])
         if int(file['content']) == 0:
             v['data_files'] += 1
             v['small_files'] += size < SMALL_FILE_BYTES
+            v['sub_mib_files'] += size < ONE_MIB
+            v['data_bytes'] += size
         else:
             v['delete_files'] += 1
         v['total_bytes'] += size

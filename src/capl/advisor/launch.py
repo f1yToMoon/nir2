@@ -1,0 +1,335 @@
+"""Run and intent lifecycle for the launch API."""
+from __future__ import annotations
+
+import time
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Annotated, Literal
+from uuid import uuid4
+
+from fastapi import APIRouter, HTTPException, Response
+from pydantic import BaseModel, Field
+
+from capl.config import CaplConfig
+from capl.conflicts import ConflictContext, ConflictMatrix
+from capl.features import CommitObservation, recent_conflicts
+from capl.policies import ActionName, Context, PolicyName, decide
+from capl.state import StateStore
+from capl.telemetry import TelemetrySink, ts
+
+OpType = Literal[
+    "append", "stream_upsert", "overwrite", "cow_dml", "mor_delete", "mor_update",
+    "mor_merge", "rewrite_data", "rewrite_deletes", "expire", "orphan_cleanup",
+]
+Outcome = Literal[
+    "committed", "data_conflict", "retry_exhausted", "base_expired", "history_unresolved",
+    "commit_unknown", "noop", "error", "skipped",
+]
+Nonnegative = Annotated[int, Field(ge=0)]
+
+
+class PolicyConfig(BaseModel):
+    policy: PolicyName
+    policy_params: dict[str, object] = Field(default_factory=dict)
+
+
+class RunStart(PolicyConfig):
+    run_id: str
+    scenario: str
+    seed: int
+    model_version: str | None = None
+    logical_today: date | None = None
+    started_at: float | None = None
+
+
+class RunInfo(BaseModel):
+    run_id: str
+    policy: PolicyName
+    status: Literal["running", "finished"]
+
+
+class Footprint(BaseModel):
+    partitions: list[str] = Field(default_factory=list)
+    predicate: str | None = None
+    files_est: Nonnegative | None = None
+
+
+class HealthObservation(BaseModel):
+    available_at: float
+    debt: float | None = Field(default=None, ge=0, le=1)
+
+
+class IntentRequest(BaseModel):
+    run_id: str
+    op_id: str
+    table: str
+    op_type: OpType
+    mode: Literal["copy-on-write", "merge-on-read"] | None = None
+    isolation: Literal["serializable", "snapshot"] | None = None
+    footprint: Footprint
+    bytes_est: Nonnegative = 0
+    rows_est: Nonnegative = 0
+    narrowable: bool = False
+    priority: int = 0
+    sla_deadline: float | None = None
+    submitted_at: float | None = None
+    health: HealthObservation | None = None
+    partition_bytes: dict[str, Nonnegative] = Field(default_factory=dict)
+    format_version: Literal[2, 3] = 2
+    operation_seed: int = 0
+
+
+class Candidate(BaseModel):
+    action: ActionName
+    delay_s: float = 0
+    partitions_kept: int
+    partitions: list[str]
+    feasible: bool = True
+
+
+class Decision(BaseModel):
+    intent_id: str
+    decision_id: str
+    action: ActionName
+    retry_at: float | None = None
+    footprint: Footprint
+    dur_pred_s: float
+    cost_pred_cpu_s: float
+    policy: PolicyName
+    propensity: float | None = None
+    candidates: list[Candidate]
+    reason: str
+
+
+class StartRequest(BaseModel):
+    slot: str
+    started_at: float
+    footprint: Footprint | None = None
+    spark_job_group: str | None = None
+
+
+class Heartbeat(BaseModel):
+    at: float
+    progress: float = Field(ge=0, le=1)
+    tasks_done: Nonnegative | None = None
+    tasks_total: Nonnegative | None = None
+
+
+class FinishRequest(BaseModel):
+    outcome: Outcome
+    finished_at: float
+    commit_requested_at: float | None = None
+    attempts: Nonnegative | None = None
+    cpu_ms: Nonnegative | None = None
+    run_ms: Nonnegative | None = None
+    bytes_written: Nonnegative | None = None
+    snapshot_id: int | None = None
+    error_class: str | None = None
+    error_message: str | None = None
+
+
+@dataclass
+class _Intent:
+    request: IntentRequest
+    decision: Decision
+    started: StartRequest | None = None
+    progress: Heartbeat | None = None
+    finished: FinishRequest | None = None
+    deferrals: int = 0
+
+
+class LaunchAdvisor:
+    def __init__(
+        self, cfg: CaplConfig, state: StateStore, telemetry: TelemetrySink,
+        flush: Callable[[], Awaitable[object]], check_available: Callable[[], Awaitable[None]],
+    ) -> None:
+        self.cfg = cfg
+        self.state = state
+        self.telemetry = telemetry
+        self.flush = flush
+        self.check_available = check_available
+        matrix_path = Path(__file__).resolve().parents[3] / "config" / "conflict_matrix.yaml"
+        self.matrix = ConflictMatrix(matrix_path if matrix_path.is_file()
+                                     else Path("/config/conflict_matrix.yaml"))
+        self.run: RunStart | None = None
+        self.finished: RunInfo | None = None
+        self.intents: dict[str, _Intent] = {}
+        self.finishing = False
+        self.router = APIRouter()
+        self.router.add_api_route("/v1/runs", self.start_run, methods=["POST"], status_code=201)
+        self.router.add_api_route("/v1/runs/{run_id}/finish", self.finish_run, methods=["POST"])
+        self.router.add_api_route("/v1/intents", self.create_intent, methods=["POST"], status_code=201)
+        self.router.add_api_route("/v1/intents/{intent_id}/reevaluate", self.reevaluate, methods=["POST"])
+        self.router.add_api_route("/v1/intents/{intent_id}/start", self.start_intent, methods=["POST"])
+        self.router.add_api_route("/v1/intents/{intent_id}/heartbeat", self.heartbeat, methods=["POST"],
+                                  status_code=204)
+        self.router.add_api_route("/v1/intents/{intent_id}/finish", self.finish_intent, methods=["POST"])
+        self.router.add_api_route("/v1/policy", self.set_policy, methods=["PUT"])
+        self.router.add_api_route("/v1/risk/{namespace}/{table}", self.risk, methods=["GET"])
+
+    async def start_run(self, req: RunStart) -> RunInfo:
+        await self.check_available()
+        if self.run is not None and (self.run != req or self.finishing):
+            raise HTTPException(409, "another run is active")
+        if self.run is None:
+            self.state.reset()
+            self.intents.clear()
+            self.run = req
+        return RunInfo(run_id=req.run_id, policy=req.policy, status="running")
+
+    async def finish_run(self, run_id: str) -> RunInfo:
+        await self.check_available()
+        if self.run is None:
+            if self.finished is not None and self.finished.run_id == run_id:
+                return self.finished
+            raise HTTPException(404, "run not found")
+        if self.run.run_id != run_id:
+            raise HTTPException(404, "run not found")
+        if self.finishing:
+            raise HTTPException(409, "run is already finishing")
+        self.finishing = True
+        try:
+            await self.flush()
+            info = RunInfo(run_id=run_id, policy=self.run.policy, status="finished")
+            self.finished = info
+            self.run = None
+            self.state.reset()
+            return info
+        finally:
+            self.finishing = False
+
+    def _run(self, run_id: str) -> RunStart:
+        if self.run is None or self.run.run_id != run_id or self.finishing:
+            raise HTTPException(400, "run is not active")
+        return self.run
+
+    def _intent(self, intent_id: str) -> _Intent:
+        if self.run is None or self.finishing or intent_id not in self.intents:
+            raise HTTPException(404, "intent not found")
+        return self.intents[intent_id]
+
+    def _decide(self, req: IntentRequest, run: RunStart, kind: str, deferrals: int,
+                health: HealthObservation | None) -> Decision:
+        at = time.time()
+        day = run.logical_today or datetime.fromtimestamp(at, UTC).date()
+        if req.footprint.predicate is not None:
+            raise HTTPException(400, "explicit partitions are required")
+        if health is not None and health.available_at > at:
+            raise HTTPException(400, "health observation is from the future")
+        table = self.state.tables.get(req.table)
+        op_class = "overwrite_opts" if req.op_type == "overwrite" and req.isolation else req.op_type
+        window_s = self.cfg.policy.reactive.recent_window_s
+        conflicts = recent_conflicts(
+            self.matrix, ConflictContext(op_class, req.isolation or "serializable", req.format_version),
+            req.footprint.partitions,
+            (CommitObservation(r.snapshot_id, r.t, r.available_at, r.op_class, frozenset(r.partitions))
+             for r in table.commits if r.run_id == req.run_id) if table is not None else (),
+            at, window_s,
+        )
+        ctx = Context(str(req.operation_seed), req.op_type, tuple(req.footprint.partitions),
+                      req.narrowable, day, at, run.started_at or at, req.sla_deadline, deferrals,
+                      health.debt if health is not None else None, conflicts, run.seed)
+        try:
+            choice = decide(run.policy, ctx, self.cfg.policy)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        action = choice.action
+        selected_bytes = (sum(req.partition_bytes.get(p, 0) for p in action.partitions)
+                          if req.partition_bytes else req.bytes_est)
+        duration, cost = self.cfg.analytic.estimate(req.op_type, selected_bytes)
+        parts = list(action.partitions)
+        decision = Decision(
+            intent_id=req.op_id, decision_id=uuid4().hex, action=action.name,
+            retry_at=at + action.delay_s if action.name == "delay" else None,
+            footprint=Footprint(partitions=parts, files_est=req.footprint.files_est),
+            dur_pred_s=duration, cost_pred_cpu_s=cost, policy=run.policy, propensity=choice.propensity,
+            candidates=[Candidate(action=c.name, delay_s=c.delay_s, partitions_kept=len(c.partitions),
+                                  partitions=list(c.partitions)) for c in choice.candidates],
+            reason=choice.reason,
+        )
+        self.telemetry.write("decisions", {
+            "decision_id": decision.decision_id, "run_id": run.run_id, "op_id": req.op_id,
+            "at": ts(at * 1000), "kind": kind, "policy": run.policy, "action": action.name,
+            "delay_s": action.delay_s, "propensity": decision.propensity,
+            "features": {"footprint_requested": req.footprint.partitions, "bytes_est": selected_bytes,
+                         "dur_pred_s": duration, "cost_pred_cpu_s": cost, "n_deferrals": deferrals,
+                         "conflict_snapshot_ids": sorted(conflicts), "recent_window_s": window_s,
+                         "health": health.model_dump() if health is not None else None},
+            "candidates": [candidate.model_dump() for candidate in decision.candidates],
+            "reason": decision.reason,
+        })
+        return decision
+
+    async def create_intent(self, req: IntentRequest) -> Decision:
+        await self.check_available()
+        run = self._run(req.run_id)
+        old = self.intents.get(req.op_id)
+        if old is not None:
+            if old.request != req:
+                raise HTTPException(400, "op_id is already used by a different intent")
+            return old.decision
+        decision = self._decide(req, run, "intent", 0, req.health)
+        self.intents[req.op_id] = _Intent(req, decision)
+        return decision
+
+    async def reevaluate(self, intent_id: str, health: HealthObservation | None = None) -> Decision:
+        await self.check_available()
+        intent = self._intent(intent_id)
+        if (intent.started is None and intent.finished is None
+                and intent.decision.action == "delay"
+                and time.time() >= (intent.decision.retry_at or 0)):
+            count = intent.deferrals + 1
+            intent.decision = self._decide(intent.request, self._run(intent.request.run_id),
+                                           "reevaluate", count, health)
+            intent.deferrals = count
+        return intent.decision
+
+    async def start_intent(self, intent_id: str, req: StartRequest) -> dict[str, str]:
+        await self.check_available()
+        intent = self._intent(intent_id)
+        occupant = self.state.op_for_slot(req.slot)
+        if intent.finished or (intent.started is not None and intent.started != req):
+            raise HTTPException(409, "intent has already started or finished")
+        if occupant not in (None, intent_id):
+            raise HTTPException(409, "slot is occupied")
+        if intent.decision.action not in ("run_now", "narrow"):
+            raise HTTPException(409, "intent has no launch decision")
+        if req.footprint is not None and req.footprint.partitions != intent.decision.footprint.partitions:
+            raise HTTPException(409, "launch footprint differs from decision")
+        intent.started = req
+        self.state.assign_slot(req.slot, intent_id, intent.request.op_type)
+        return {"status": "running"}
+
+    async def heartbeat(self, intent_id: str, req: Heartbeat) -> Response:
+        await self.check_available()
+        intent = self._intent(intent_id)
+        if intent.started is None or intent.finished:
+            raise HTTPException(409, "intent is not running")
+        if intent.progress is None or req.at >= intent.progress.at:
+            intent.progress = req
+        return Response(status_code=204)
+
+    async def finish_intent(self, intent_id: str, req: FinishRequest) -> dict[str, str]:
+        await self.check_available()
+        intent = self._intent(intent_id)
+        if intent.finished is not None and intent.finished != req:
+            raise HTTPException(409, "intent has already finished")
+        intent.finished = req
+        if intent.started is not None and self.state.op_for_slot(intent.started.slot) == intent_id:
+            self.state.release_slot(intent.started.slot)
+        return {"status": "finished"}
+
+    async def set_policy(self, req: PolicyConfig) -> dict[str, str]:
+        await self.check_available()
+        if self.run is not None:
+            raise HTTPException(409, "run is active")
+        self.cfg.policy.active = req.policy
+        return {"policy": req.policy}
+
+    async def risk(self, namespace: str, table: str, op_type: OpType = "rewrite_data",
+                   duration_s: float = 300) -> dict[str, object]:
+        await self.check_available()
+        return {"table": f"{namespace}.{table}", "at": time.time(), "op_type": op_type,
+                "duration_s": duration_s, "partitions": []}

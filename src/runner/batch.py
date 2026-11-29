@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from runner.resume import RESULTS_DIR, require_valid_result
+from runner.resume import require_valid_result, results_dir
 
 
 def expand(matrix: dict[str, Any], series: str) -> list[dict[str, Any]]:
@@ -45,8 +46,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--matrix", required=True)
     ap.add_argument("--series", required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--run-logs", type=Path)
+    ap.add_argument("--evidence", type=Path)
     args = ap.parse_args(argv)
     runs = expand(yaml.safe_load(Path(args.matrix).read_text()), args.series)
+    if args.dry_run:
+        for run in runs:
+            print(run)
+        return 0
     from runner.db import DB
     from runner.env import Env
     env = Env()
@@ -58,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     rc = 0
     for r in runs:
         if r["run_id"] in done:
-            require_valid_result(RESULTS_DIR / f"{r['run_id']}.json")
+            require_valid_result(results_dir(args.series) / f"{r['run_id']}.json")
             print("skip finished", r["run_id"], flush=True)
             continue
         cmd = [sys.executable, "-m", "runner.main", "run", "--scenario", r["scenario"], "--policy",
@@ -70,12 +77,19 @@ def main(argv: list[str] | None = None) -> int:
             import json
             cmd += ["--overrides", json.dumps(r["overrides"])]
         print(" ".join(cmd), flush=True)
-        if not args.dry_run:
-            env_vars = None
-            if r["routing"] == "bypass":
-                import os
-                env_vars = {**os.environ, "CATALOG_ROUTING": "bypass"}
-            rc |= subprocess.call(cmd, env=env_vars)
+        env_vars = {**os.environ, "CATALOG_ROUTING": r["routing"]}
+        if args.run_logs is None:
+            code = subprocess.call(cmd, env=env_vars)
+        else:
+            args.run_logs.mkdir(parents=True, exist_ok=True)
+            with (args.run_logs / f"{r['run_id']}.log").open("xb") as log:
+                code = subprocess.call(cmd, env=env_vars, stdout=log, stderr=subprocess.STDOUT)
+        rc |= code
+        if args.evidence is not None and (results_dir(args.series) / f"{r['run_id']}.json").is_file():
+            root = Path(__file__).resolve().parents[2]
+            rc |= subprocess.call([sys.executable, str(root / "scripts/stage3_artifacts.py"),
+                                   "--runs", r["run_id"], "--out", str(args.evidence),
+                                   "--results-dir", str(results_dir(args.series))])
     return rc
 
 

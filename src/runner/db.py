@@ -17,6 +17,10 @@ MIGRATIONS = (
     "ALTER TABLE {s}.ops ADD COLUMN IF NOT EXISTS outcome_detail jsonb",
     "ALTER TABLE {s}.ops ADD COLUMN IF NOT EXISTS cost_detail jsonb",
     "ALTER TABLE {s}.ops ADD COLUMN IF NOT EXISTS in_metrics boolean",
+    "ALTER TABLE {s}.ops ADD COLUMN IF NOT EXISTS footprint_started text[]",
+    "ALTER TABLE {s}.ops ADD COLUMN IF NOT EXISTS launch_decision_id text",
+    "ALTER TABLE {s}.table_health ADD COLUMN IF NOT EXISTS data_bytes bigint",
+    "ALTER TABLE {s}.table_health ADD COLUMN IF NOT EXISTS sub_mib_files integer",
     "ALTER TABLE {s}.commit_attempts ADD COLUMN IF NOT EXISTS removed_snapshot_ids bigint[]",
     """CREATE TABLE IF NOT EXISTS {s}.table_meta (
         run_id text NOT NULL, table_name text NOT NULL, at timestamptz NOT NULL,
@@ -44,7 +48,7 @@ OP_COLUMNS = (
     "started_at", "commit_requested_at", "finished_at", "outcome", "attempts", "held_ms", "cpu_ms",
     "run_ms", "bytes_written", "snapshot_id", "error_class", "error_message", "op_key",
     "planning_snapshot_id", "planning_snapshot_at", "last_attempt_at", "outcome_detail",
-    "cost_detail", "in_metrics",
+    "cost_detail", "in_metrics", "footprint_started", "launch_decision_id",
 )
 JSON_COLS = {"outcome_detail", "cost_detail", "params", "policy_params", "detail"}
 

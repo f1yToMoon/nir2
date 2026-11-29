@@ -78,7 +78,7 @@
 | `proxy_overhead` | `forwarded_at − received_at − hold_ms` + обратный путь | `commit_attempts` |
 | `decision_delay` | `started_at − intent_at` | `ops` |
 | `sla_violations` | операции, запущенные позже `sla_deadline` | `ops` |
-| `debt_mean/max` | средняя/максимальная по времени доля мелких файлов (< 32 МБ) по таблице | `table_health` |
+| `debt_mean/max` | средняя/максимальная по наблюдениям доля избыточных файлов данных по таблице ([ADR-016](../docs/decisions/ADR-016-maintenance-debt.md)) | `table_health` |
 | `delete_ratio` | delete-файлы / data-файлы (S3, S6) | `table_health` |
 | `stream_freshness_p95` | p95 задержки от времени события до коммита, содержащего его (по `event_ts` и `committed_at`) | Kafka timestamps + `commit_events` |
 | `orphan_bytes` | объём orphan-файлов после прогона | `orphan_scan` |

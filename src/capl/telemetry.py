@@ -7,7 +7,6 @@ dropped (counted as well).
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -40,8 +39,10 @@ COLUMNS: dict[str, tuple[str, ...]] = {
         "added_delete_files", "removed_delete_files", "added_bytes", "deleted_file_paths",
     ),
     "client_reports": ("run_id", "table_name", "received_at", "report_type", "report"),
+    "decisions": ("decision_id", "run_id", "op_id", "at", "kind", "policy", "action",
+                  "delay_s", "propensity", "features", "candidates", "reason"),
 }
-JSONB = {"summary", "report"}
+JSONB = {"summary", "report", "features", "candidates"}
 # columns added after the first deployment of the DDL (stage 2, ADR-007); idempotent
 MIGRATIONS = (
     "ALTER TABLE {s}.commit_attempts ADD COLUMN IF NOT EXISTS op_class_body text",
@@ -106,6 +107,8 @@ class PgTelemetry:
         self._queue: asyncio.Queue[_Item] = asyncio.Queue(maxsize=queue_max)
         self._pool: Any = None
         self._task: asyncio.Task[None] | None = None
+        self._drain_lock = asyncio.Lock()
+        self._stopping = asyncio.Event()
         self._sql = {t: self._insert_sql(t) for t in COLUMNS}
 
     def _insert_sql(self, table: str) -> str:
@@ -132,9 +135,8 @@ class PgTelemetry:
 
     async def stop(self) -> None:
         if self._task is not None:
-            self._task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._task
+            self._stopping.set()
+            await self._task
         await self._drain()
         if self._pool is not None:
             await self._pool.close()
@@ -144,21 +146,24 @@ class PgTelemetry:
         await self._drain()
 
     async def _loop(self) -> None:
-        while True:
-            await asyncio.sleep(self.flush_interval_s)
-            await self._drain()
+        while not self._stopping.is_set():
+            try:
+                await asyncio.wait_for(self._stopping.wait(), self.flush_interval_s)
+            except TimeoutError:
+                await self._drain()
 
     async def _drain(self) -> None:
-        while not self._queue.empty():
-            batch: dict[str, list[dict[str, Any]]] = {}
-            n = 0
-            while n < self.batch_size and not self._queue.empty():
-                it = self._queue.get_nowait()
-                batch.setdefault(it.table, []).append(it.row)
-                n += 1
-            for table, rows in batch.items():
-                await self._write_batch(table, rows)
-        metrics.TELEMETRY_QUEUE.set(self._queue.qsize())
+        async with self._drain_lock:
+            while not self._queue.empty():
+                batch: dict[str, list[dict[str, Any]]] = {}
+                n = 0
+                while n < self.batch_size and not self._queue.empty():
+                    it = self._queue.get_nowait()
+                    batch.setdefault(it.table, []).append(it.row)
+                    n += 1
+                for table, rows in batch.items():
+                    await self._write_batch(table, rows)
+            metrics.TELEMETRY_QUEUE.set(self._queue.qsize())
 
     def _values(self, table: str, rows: Sequence[dict[str, Any]]) -> list[tuple[Any, ...]]:
         out = []

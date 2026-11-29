@@ -57,10 +57,13 @@ def test_stage3_health_native_metadata(format_version: int, monkeypatch: pytest.
                 part = row['partition']
                 label = f"dt={part['dt']}/key_bucket={part['key_bucket']}"
                 v = reference.setdefault(label, dict(data_files=0, small_files=0,
-                                                     delete_files=0, total_bytes=0))
+                                                     delete_files=0, total_bytes=0,
+                                                     data_bytes=0, sub_mib_files=0))
                 size = row['file_size_in_bytes']
                 v['data_files'] += row['content'] == 0
                 v['small_files'] += row['content'] == 0 and size < health.SMALL_FILE_BYTES
+                v['sub_mib_files'] += row['content'] == 0 and size < 2**20
+                v['data_bytes'] += size if row['content'] == 0 else 0
                 v['delete_files'] += row['content'] != 0
                 v['total_bytes'] += size
             return reference

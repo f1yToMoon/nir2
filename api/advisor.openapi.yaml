@@ -28,6 +28,8 @@ paths:
       parameters: [{$ref: '#/components/parameters/RunId'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/RunInfo'}}}}
+        '404': {description: Прогон не найден}
+        '409': {description: Завершение уже выполняется}
   /v1/intents:
     post:
       summary: Зарегистрировать намерение управляемой операции и получить решение
@@ -45,6 +47,10 @@ paths:
       summary: Повторно оценить отложенный intent
       operationId: reevaluateIntent
       parameters: [{$ref: '#/components/parameters/IntentId'}]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/HealthObservation'}
       responses:
         '200': {description: Новое решение, content: {application/json: {schema: {$ref: '#/components/schemas/Decision'}}}}
         '404': {description: Не найден, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
@@ -60,6 +66,7 @@ paths:
             schema: {$ref: '#/components/schemas/StartRequest'}
       responses:
         '200': {description: OK}
+        '404': {description: Не найден}
         '409': {description: Слот занят другой операцией, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /v1/intents/{intent_id}/heartbeat:
     post:
@@ -73,6 +80,8 @@ paths:
             schema: {$ref: '#/components/schemas/Heartbeat'}
       responses:
         '204': {description: OK}
+        '404': {description: Не найден}
+        '409': {description: Операция не выполняется}
   /v1/intents/{intent_id}/finish:
     post:
       summary: Исход и стоимость операции
@@ -85,6 +94,8 @@ paths:
             schema: {$ref: '#/components/schemas/FinishRequest'}
       responses:
         '200': {description: OK}
+        '404': {description: Не найден}
+        '409': {description: Операция уже завершена с другим исходом}
   /v1/risk/{namespace}/{table}:
     get:
       summary: Карта риска по партициям
@@ -132,7 +143,7 @@ components:
       enum: [serializable, snapshot]
     PolicyName:
       type: string
-      enum: [P0, P1, P2, P3, P4, P5, P6, explore]
+      enum: [P0, P1, P2, P3, P4, explore]
     RunStart:
       type: object
       required: [run_id, scenario, policy, seed]
@@ -144,6 +155,7 @@ components:
         seed: {type: integer}
         model_version: {type: string, nullable: true}
         started_at: {type: number}
+        logical_today: {type: string, format: date, nullable: true}
     RunInfo:
       type: object
       properties:
@@ -152,13 +164,19 @@ components:
         status: {type: string, enum: [running, finished]}
     Footprint:
       type: object
-      description: След операции. Указывается список партиций или предикат (тогда advisor сам перечисляет партиции по метаданным).
+      description: След операции в виде перечисленных партиций.
       properties:
         partitions:
           type: array
           items: {type: string, example: "dt=2026-11-01/key_bucket=3"}
         predicate: {type: string, nullable: true, example: "dt >= '2026-11-01'"}
         files_est: {type: integer, nullable: true}
+    HealthObservation:
+      type: object
+      required: [available_at]
+      properties:
+        available_at: {type: number, description: Момент завершения измерения}
+        debt: {type: number, minimum: 0, maximum: 1, nullable: true}
     IntentRequest:
       type: object
       required: [run_id, op_id, table, op_type, footprint]
@@ -167,8 +185,8 @@ components:
         op_id: {type: string, example: S2-r3-op-0147}
         table: {type: string, example: bench.events}
         op_type: {$ref: '#/components/schemas/OpType'}
-        mode: {type: string, enum: [copy-on-write, merge-on-read], nullable: true}
-        isolation: {$ref: '#/components/schemas/Isolation'}
+        mode: {type: string, enum: [copy-on-write, merge-on-read, null], nullable: true}
+        isolation: {type: string, enum: [serializable, snapshot, null], nullable: true}
         footprint: {$ref: '#/components/schemas/Footprint'}
         bytes_est: {type: integer, minimum: 0}
         rows_est: {type: integer, minimum: 0}
@@ -176,12 +194,17 @@ components:
         priority: {type: integer, default: 0}
         sla_deadline: {type: number, description: Крайний момент запуска}
         submitted_at: {type: number}
+        health: {$ref: '#/components/schemas/HealthObservation'}
+        partition_bytes: {type: object, additionalProperties: {type: integer, minimum: 0}}
+        format_version: {type: integer, enum: [2, 3], default: 2}
+        operation_seed: {type: integer, default: 0}
     Candidate:
       type: object
       properties:
-        action: {type: string, enum: [run_now, delay, narrow]}
+        action: {type: string, enum: [run_now, delay, narrow, skip]}
         delay_s: {type: number}
         partitions_kept: {type: integer}
+        partitions: {type: array, items: {type: string}}
         p_k2: {type: number}
         p_k1: {type: number}
         dur_pred_s: {type: number}
@@ -266,9 +289,9 @@ components:
       required: [policy]
       properties:
         policy: {$ref: '#/components/schemas/PolicyName'}
-        params: {type: object, additionalProperties: true}
+        policy_params: {type: object, additionalProperties: true}
     Error:
       type: object
+      required: [detail]
       properties:
-        code: {type: string}
-        message: {type: string}
+        detail: {type: string}

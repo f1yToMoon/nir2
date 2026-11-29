@@ -49,6 +49,8 @@ BEGIN
         controlled          boolean NOT NULL DEFAULT true,
         footprint_requested text[] NOT NULL DEFAULT '{}',
         footprint_executed  text[],
+        footprint_started   text[],
+        launch_decision_id  text,
         files_est           integer,
         bytes_est           bigint,
         sla_deadline        timestamptz,
@@ -183,6 +185,8 @@ BEGIN
         small_files   integer NOT NULL,
         delete_files  integer NOT NULL,
         total_bytes   bigint NOT NULL,
+        data_bytes    bigint,
+        sub_mib_files integer,
         PRIMARY KEY (run_id, table_name, at, partition)
       );
 

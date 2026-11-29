@@ -17,6 +17,7 @@ Outcome labels (AGENTS.md constraint 6, FR-RUN-4; author decision 2026-11-04):
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import time
@@ -28,6 +29,8 @@ from typing import TYPE_CHECKING, Any
 
 import requests
 
+from capl.debt import maintenance_debt
+from runner.advisor import AdvisorClient, LaunchPlan
 from runner.datagen import merge_insert_rows
 from runner.env import Env
 from runner.intents import Intent, bucket_long, parse_partition, partition_str
@@ -110,6 +113,7 @@ class RunCtx:
     journal_dir: Path
     cost: CostReader
     health: Any                       # runner.health.HealthSampler (partition stats cache)
+    advisor: AdvisorClient | None = None
 
     @property
     def table(self) -> str:
@@ -151,6 +155,34 @@ class OpExecutor:
         if intent.state_dependent:
             return self._state_footprint(intent.footprint)
         return list(intent.footprint.get("partitions", []))
+
+    def prepare(self, op: ControlledOp, intent: Intent, intent_at: datetime) -> LaunchPlan | None:
+        ctx = self.ctx
+        if ctx.advisor is None:
+            return None
+        parts = self.footprint(intent)
+
+        def health_data(stats: dict[str, dict[str, int]], at: datetime | None) -> dict[str, Any] | None:
+            if at is None:
+                return None
+            target = int(ctx.sc.table.properties.get("write.target-file-size-bytes", 128 * 2**20))
+            debt = maintenance_debt(stats.values(), target)["excess_data_file_share"]
+            return {"available_at": at.timestamp(), "debt": debt}
+
+        stats, at = ctx.health.observation()
+        part_bytes = {p: stats.get(p, {}).get("total_bytes", 0) for p in parts}
+        return ctx.advisor.decide({
+            "run_id": ctx.run_id, "op_id": intent.op_id, "table": ctx.table,
+            "op_type": op.type, "format_version": ctx.sc.table.format_version,
+            "operation_seed": intent.op_seed, "mode": _mode(ctx.sc, op.type, op),
+            "isolation": _isolation(ctx.sc, op),
+            "footprint": {"partitions": parts, "files_est": sum(
+                stats.get(p, {}).get("data_files", 0) for p in parts)},
+            "bytes_est": sum(part_bytes.values()), "partition_bytes": part_bytes,
+            "rows_est": int(intent.footprint.get("rows") or 0), "narrowable": op.narrowable,
+            "sla_deadline": intent_at.timestamp() + intent.sla_s, "submitted_at": intent_at.timestamp(),
+            "health": health_data(stats, at),
+        }, part_bytes, lambda: health_data(*ctx.health.observation()))
 
     # ── statements ──
     def _sql(self, op: ControlledOp, intent: Intent, slot: str, parts: list[str],
@@ -371,17 +403,18 @@ class OpExecutor:
 
     # ── main entry ──
     def execute(self, op: ControlledOp | None, intent: Intent, op_index: int, *, controlled: bool,
-                writer_class: str, intent_at: datetime, pool: str) -> OpResult:
+                writer_class: str, intent_at: datetime, pool: str,
+                plan: LaunchPlan | None = None) -> OpResult:
         # An operation owns its catalog objects and temporary views. Never change
         # self.ctx in place: this executor is called concurrently. newSession()
         # shares SparkContext/FAIR pools and cost tags; stop() would stop the run.
         child = OpExecutor(replace(self.ctx, spark=self.ctx.spark.newSession()),
                            self.slots, self.maint_slots)
         return child._execute(op, intent, op_index, controlled=controlled,
-                              writer_class=writer_class, intent_at=intent_at, pool=pool)
+                              writer_class=writer_class, intent_at=intent_at, pool=pool, plan=plan)
 
     def _execute(self, op: ControlledOp | None, intent: Intent, op_index: int, *, controlled: bool,
-                 writer_class: str, intent_at: datetime, pool: str) -> OpResult:
+                 writer_class: str, intent_at: datetime, pool: str, plan: LaunchPlan | None) -> OpResult:
         ctx = self.ctx
         op_cfg = op
         assert op_cfg is not None
@@ -395,14 +428,21 @@ class OpExecutor:
             "in_metrics": controlled and intent.t_offset_s >= ctx.sc.warmup_s,
         }
         jr: dict[str, Any] = {"op_id": intent.op_id}
-        parts = self.footprint(intent)
-        row["footprint_requested"] = parts
+        parts = plan.selected if plan is not None else self.footprint(intent)
+        row["footprint_requested"] = plan.requested if plan is not None else parts
+        if plan is not None:
+            row.update(decision=plan.action, n_deferrals=plan.deferrals, launch_decision_id=plan.decision_id,
+                       scope_narrowed=plan.action == "narrow", bytes_est=plan.bytes_est)
         if not parts and intent.op_type != "expire":
-            row.update(outcome="noop", started_at=now(), finished_at=now(), attempts=0,
+            outcome = "skipped" if plan is not None and plan.action == "skip" else "noop"
+            row.update(outcome=outcome, finished_at=now(), attempts=0, footprint_started=[],
                        outcome_detail={"reason": "empty footprint"})
+            if ctx.advisor is not None and plan is not None:
+                ctx.advisor.finish_op(plan, row)
             return OpResult(row, jr)
         pool_slots = self.slots if controlled else self.maint_slots
-        with pool_slots.lease(intent.op_id, intent.op_type) as slot:
+        advisor = ctx.advisor if plan is not None else None
+        with pool_slots.lease(intent.op_id, intent.op_type, bind=advisor is None) as slot:
             row["slot"] = slot
             # Iceberg SparkTable(cache=false) refreshes the SAME Table during
             # newScanBuilder, invalidating a pinned CoW scan (ADR-013). Cache is
@@ -418,41 +458,63 @@ class OpExecutor:
                 planning = None
                 jr["planning_error"] = repr(exc)
             t_start = now()
+            registered = advisor is not None and plan is not None and advisor.start_op(
+                plan, intent.op_id, slot, t_start)
+            fallback_slot = advisor is not None and not registered
+            if fallback_slot and plan is not None:
+                parts = plan.requested
+                row.update(decision="run_now", launch_decision_id=None, scope_narrowed=False,
+                           bytes_est=sum(plan.part_bytes.values()))
+                with contextlib.suppress(requests.RequestException):
+                    pool_slots.bind(slot, intent.op_id, intent.op_type)
             row["started_at"] = t_start
+            row["footprint_started"] = parts
             row["decision_delay_ms"] = int((t_start - intent_at).total_seconds() * 1000)
             exc_text = None
             result_rows: list[Any] = []
             frame = None
+            heartbeat = (advisor.heartbeat(intent.op_id, ctx.spark, ctx.cost,
+                                          ctx.sc.runner.heartbeat_interval_s, registered)
+                         if advisor is not None else contextlib.nullcontext())
             try:
-                with job_scope(ctx.spark, intent.op_id, f"{intent.op_type}:{intent.op_key}", pool):
-                    stmts = self._sql(op_cfg, intent, slot, parts, planning, op_index, jr)
-                    jr["sql"] = [s[:4000] for s in stmts]
-                    for s in stmts:
-                        frame = ctx.spark.sql(s)
-                        result_rows = [r.asDict() for r in frame.collect()]
-            except Exception as exc:              # Py4J / AnalysisException: text has the Java chain
-                exc_text = str(exc) + "\n" + traceback.format_exc()[-2000:]
-            t_end = now()
-            row["finished_at"] = t_end
-            if jr.get("view"):
-                ctx.spark.catalog.dropTempView(jr["view"])
-        jr["result"] = [{k: str(v) for k, v in r.items()} for r in result_rows][:5]
-        if exc_text is None:
-            row["outcome"] = "committed"
-            row["outcome_detail"] = {"result": jr["result"]}
-        else:
-            outcome, detail = self._outcome(exc_text, t_start, t_end)
-            row["outcome"] = outcome
-            row["outcome_detail"] = detail
-            row["error_class"] = root_iceberg_exception(exc_text) or _java_exc(exc_text)
-            row["error_message"] = exc_text[:4000]
-        self._attempts(row)
-        if row["outcome"] == "committed" and ctx.env.routing == "proxy" and not row.get("attempts"):
-            row["outcome"] = "noop"               # rewrite / expire with nothing to commit
-        c = ctx.cost.read(intent.op_id, allow_empty=row["outcome"] == "noop")
-        row["cpu_ms"], row["run_ms"] = c.cpu_ms, c.run_ms
-        row["bytes_written"] = c.output_bytes
-        row["cost_detail"] = c.to_json()
+                with heartbeat:
+                    try:
+                        with job_scope(ctx.spark, intent.op_id, f"{intent.op_type}:{intent.op_key}", pool):
+                            stmts = self._sql(op_cfg, intent, slot, parts, planning, op_index, jr)
+                            jr["sql"] = [s[:4000] for s in stmts]
+                            for s in stmts:
+                                frame = ctx.spark.sql(s)
+                                result_rows = [r.asDict() for r in frame.collect()]
+                    except Exception as exc:  # Py4J / AnalysisException: text has the Java chain
+                        exc_text = str(exc) + "\n" + traceback.format_exc()[-2000:]
+                    t_end = now()
+                row["finished_at"] = t_end
+                if jr.get("view"):
+                    ctx.spark.catalog.dropTempView(jr["view"])
+                jr["result"] = [{k: str(v) for k, v in r.items()} for r in result_rows][:5]
+                if exc_text is None:
+                    row["outcome"] = "committed"
+                    row["outcome_detail"] = {"result": jr["result"]}
+                else:
+                    outcome, detail = self._outcome(exc_text, t_start, t_end)
+                    row["outcome"] = outcome
+                    row["outcome_detail"] = detail
+                    row["error_class"] = root_iceberg_exception(exc_text) or _java_exc(exc_text)
+                    row["error_message"] = exc_text[:4000]
+                self._attempts(row)
+                if row["outcome"] == "committed" and ctx.env.routing == "proxy" and not row.get("attempts"):
+                    row["outcome"] = "noop"
+                c = ctx.cost.read(intent.op_id, allow_empty=row["outcome"] == "noop")
+                row["cpu_ms"], row["run_ms"] = c.cpu_ms, c.run_ms
+                row["bytes_written"] = c.output_bytes
+                row["cost_detail"] = c.to_json()
+            finally:
+                if advisor is not None and plan is not None:
+                    row.setdefault("finished_at", now())
+                    row.setdefault("outcome", "error")
+                    advisor.finish_op(plan, row)
+                if fallback_slot:
+                    pool_slots.unbind(slot)
         if row["outcome"] == "committed" and controlled:
             if op_cfg.type in ROW_LEVEL:
                 from runner.read_snapshot import read_snapshot_id

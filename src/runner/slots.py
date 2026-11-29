@@ -113,13 +113,16 @@ class SlotPool:
             requests.delete(f"{self.env.advisor_uri}/v1/debug/slots/{slot}", timeout=10)
 
     @contextlib.contextmanager
-    def lease(self, op_id: str, op_type: str, timeout: float | None = None) -> Iterator[str]:
+    def lease(self, op_id: str, op_type: str, timeout: float | None = None, *,
+              bind: bool = True) -> Iterator[str]:
         slot = self._q.get(timeout=timeout)
         try:
-            self.bind(slot, op_id, op_type)
+            if bind:
+                self.bind(slot, op_id, op_type)
             yield slot
         finally:
-            self.unbind(slot)
+            if bind:
+                self.unbind(slot)
             self._q.put(slot)
 
 

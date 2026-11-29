@@ -245,6 +245,7 @@ class Enricher:
             "run_id": job.run_id, "table": job.table, "snapshot_id": job.snapshot_id,
             "parent_snapshot_id": job.parent_snapshot_id, "sequence_number": job.sequence_number,
             "committed_at": job.committed_at_ms / 1000.0, "iceberg_op": job.iceberg_op,
+            "enriched_at": now_ms / 1000.0,
             "op_class": job.op_class, "op_class_source": job.op_class_source, "op_id": job.op_id,
             "writer_class": job.writer_class or "unknown", "writer_id": job.writer_id,
             "totals": totals,

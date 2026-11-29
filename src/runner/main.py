@@ -30,6 +30,7 @@ from typing import Any
 import requests
 
 from runner import scenario as scn
+from runner.advisor import AdvisorClient, LaunchPlan
 from runner.cost import CostReader
 from runner.db import DB
 from runner.env import REPO, Env, git_sha
@@ -37,7 +38,7 @@ from runner.health import HealthSampler, _aws, health_coverage
 from runner.intents import Intent, generate
 from runner.invariants import Invariants, Ledger, orphan_scan
 from runner.ops.executor import OpExecutor, RunCtx, load_table_state, now
-from runner.resume import RESULTS_DIR, require_valid_result
+from runner.resume import require_valid_result, results_dir
 from runner.slots import SlotPool, build_session, job_scope
 
 UTC = timezone.utc  # noqa: UP017 — runner image is Python 3.10
@@ -209,8 +210,11 @@ class Run:
             self.sc.warmup_s = float(args.warmup)
         if args.cooldown is not None:
             self.sc.cooldown_s = float(args.cooldown)
-        if args.policy != "P0":
-            raise SystemExit(f"policy {args.policy}: only P0 before stage 4 (advisor)")
+        if args.policy not in {"P0", "P1", "P2", "P3", "P4", "explore"}:
+            raise SystemExit(f"unsupported policy: {args.policy}")
+        if self.env.routing == "bypass" and args.policy != "P0":
+            raise SystemExit("only P0 is supported with direct catalog routing")
+        self.advisor = AdvisorClient(self.env) if self.env.routing == "proxy" else None
         short = self.sc.name.split("_")[0]
         v = f"-{args.variant}" if args.variant else ""
         self.run_id = args.run_id or f"{args.series}-{short}-{args.policy}-{args.concurrency}-s{args.seed}{v}"
@@ -219,6 +223,7 @@ class Run:
         self.bg_records: list[OpRecord] = []
         self.lock = threading.Lock()
         self.journal_dir = RUNS_DIR / self.run_id
+        self.results_dir = results_dir(args.series)
         self.results: dict[str, Any] = {"run_id": self.run_id}
         self._health: HealthSampler | None = None
 
@@ -241,7 +246,7 @@ class Run:
                 if prev[0]["status"] != "finished":
                     raise ValueError(f"Cannot resume {self.run_id}: existing status={prev[0]['status']}; "
                                      "preserve measurements and use a new run_id.")
-                require_valid_result(RESULTS_DIR / f"{self.run_id}.json")
+                require_valid_result(self.results_dir / f"{self.run_id}.json")
             finally:
                 db.close()
             log("already finished", run_id=self.run_id)
@@ -265,6 +270,8 @@ class Run:
                 if self._health is not None:
                     self._health.close()
             finally:
+                if self.advisor is not None:
+                    self.advisor.finish_run()
                 with contextlib.suppress(Exception):
                     spark.stop()
                 db.close()
@@ -281,6 +288,15 @@ class Run:
         reset_table(spark, env, table, gj["metadata_location"])
         st0 = load_table_state(env, table)
         assert st0.current_snapshot_id == gj["snapshot_id"]
+        if args.policy == "P1":
+            spark.sql(
+                f"ALTER TABLE lake.{table} SET TBLPROPERTIES ('commit.retry.num-retries'='10', "
+                "'commit.retry.min-wait-ms'='100', 'commit.retry.max-wait-ms'='60000')"
+            ).collect()
+            live = load_table_state(env, table).metadata["properties"]
+            assert live["commit.retry.num-retries"] == "10"
+            assert live["commit.retry.min-wait-ms"] == "100"
+            assert live["commit.retry.max-wait-ms"] == "60000"
         set_s3_latency(env, sc.s3_latency_ms.mean, sc.s3_latency_ms.jitter)
         t0 = now()
         t0m = time.monotonic()
@@ -290,12 +306,17 @@ class Run:
             "iceberg_version": env.iceberg_version, "git_sha": git_sha(), "model_version": None,
             "params": {"variant": args.variant, "size": sc.profile.size, "routing": env.routing,
                        "series": args.series, "scenario": sc.model_dump(mode="json", by_alias=True),
-                       "n_intents": len(self.intents), "golden": gj, "gc": gc},
+                       "n_intents": len(self.intents), "golden": gj, "gc": gc,
+                       "table_properties": load_table_state(env, table).metadata["properties"]},
             "started_at": t0, "status": "running"})
+        if self.advisor is not None:
+            self.advisor.start_run({"run_id": self.run_id, "scenario": sc.name, "policy": args.policy,
+                                    "seed": args.seed, "started_at": t0.timestamp(),
+                                    "logical_today": sc.table.logical_today.isoformat()})
         cost = CostReader(spark, env.spark_ui_port)
         health = self._health = HealthSampler(spark, env, db, self.run_id, table,
                                              sc.runner.health_sample_interval_s)
-        ctx = RunCtx(spark, env, db, sc, self.run_id, t0, self.journal_dir, cost, health)
+        ctx = RunCtx(spark, env, db, sc, self.run_id, t0, self.journal_dir, cost, health, self.advisor)
         ex = OpExecutor(ctx, SlotPool([f"s{k}" for k in range(sc.runner.n_slots)], env),
                         SlotPool(["m0", "m1"], env))
         health.sample()
@@ -378,6 +399,9 @@ class Run:
         health.sample()
         t_end = now()
         health.close()
+        if self.advisor is not None:
+            self.advisor.finish_run()
+            self.results["advisor_errors"] = self.advisor.errors
         log("writers stopped", flink=flink_out)
         # 7. finalize operations, invariants, orphans
         self._footprints_executed(db)
@@ -420,24 +444,28 @@ class Run:
             "metadata_inventory": metadata_inventory,
             "cooldown_s": sc.cooldown_s, "warmup_s": sc.warmup_s, "duration_s": sc.duration_s,
         })
-        incomplete_cost = [r["op_id"] for r in ops_rows if r.get("outcome") != "noop"
+        incomplete_cost = [r["op_id"] for r in ops_rows if r.get("outcome") not in ("noop", "skipped")
                            and not (r.get("cost_detail") or {}).get("complete")]
         runner_errors = [r["op_id"] for r in ops_rows
                          if r.get("outcome") in ("error", "commit_unknown", "history_unresolved")]
+        footprint_errors = [r["op_id"] for r in ops_rows if r.get("footprint_executed")
+                            and not set(r["footprint_executed"]) <= set(r["footprint_started"])]
         self.results["validation"] = {
             "ok": bool(inv_res.get("ok")) and self.results["stream_freshness"]["complete"]
                   and not incomplete_cost and not runner_errors and not health.errors
                   and coverage['ok'] and metadata_inventory['complete']
+                  and not self.results.get("advisor_errors") and not footprint_errors
                   and all(not feed.errors for feed in feeds)
                   and all(fl["final_lag"] == 0 for fl in flink_out),
-            "incomplete_cost": incomplete_cost, "runner_errors": runner_errors}
+            "incomplete_cost": incomplete_cost, "runner_errors": runner_errors,
+            "footprint_errors": footprint_errors}
         from analysis.metrics import compute_summary
         summ = compute_summary(db, self.run_id, extra=self.results)
         self.results["summary"] = summ
         db.update_run(self.run_id, status="finished", finished_at=now(),
                       invariants_ok=bool(inv_res.get("ok")))
-        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-        (RESULTS_DIR / f"{self.run_id}.json").write_text(json.dumps(self.results, indent=1, default=str))
+        self.results_dir.mkdir(parents=True, exist_ok=True)
+        (self.results_dir / f"{self.run_id}.json").write_text(json.dumps(self.results, indent=1, default=str))
         log("run finished", run_id=self.run_id, invariants_ok=inv_res.get("ok"))
         return 0 if self.results["validation"]["ok"] else 1
 
@@ -450,16 +478,20 @@ class Run:
                 "controlled": True, "intent_at": intent_at, "footprint_requested": [],
                 "sla_deadline": intent_at + timedelta(seconds=it.sla_s)}
         ex.ctx.db.upsert_op(base)
-        with sem:
-            try:
+        plan: LaunchPlan | None = None
+        try:
+            plan = ex.prepare(op, it, intent_at)
+            with sem:
                 res = ex.execute(op, it, idx, controlled=True, writer_class="controlled",
                                  intent_at=intent_at,
-                                 pool=self.sc.runner.spark_pool_by_type[it.op_type])
+                                 pool=self.sc.runner.spark_pool_by_type[it.op_type], plan=plan)
                 rec.row, rec.journal = res.row, res.journal
-            except Exception as exc:
-                rec.row = {**base, "outcome": "error", "error_class": "runner",
-                           "error_message": traceback.format_exc()[-3000:], "finished_at": now()}
-                log("op runner error", op_id=it.op_id, exc=repr(exc)[:300])
+        except Exception as exc:
+            rec.row = {**base, "outcome": "error", "error_class": "runner",
+                       "error_message": traceback.format_exc()[-3000:], "finished_at": now()}
+            if self.advisor is not None and plan is not None:
+                self.advisor.finish_op(plan, rec.row)
+            log("op runner error", op_id=it.op_id, exc=repr(exc)[:300])
         ex.ctx.db.upsert_op(rec.row)
         log("op", op_id=it.op_id, outcome=rec.row.get("outcome"), attempts=rec.row.get("attempts"),
             cpu_s=round((rec.row.get("cpu_ms") or 0) / 1000, 1))
