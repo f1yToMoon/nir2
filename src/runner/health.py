@@ -1,6 +1,6 @@
 """Table health samples (FR-RUN-6, tz/06 step 3.7) and history size of the table.
 
-Every `health_sample_interval_s`:
+Within the coverage window set by `health_sample_interval_s`:
   * table_health — per partition: data files, small data files (< 32 MiB), delete files
     (position/equality deletes and DVs), bytes; from PyIceberg manifests of one metadata version;
   * table_meta — number of snapshots and bytes of the current metadata.json (S3 object size):
@@ -50,6 +50,9 @@ class HealthSampler:
                  ) -> None:
         self.spark, self.env, self.db = spark, env, db
         self.run_id, self.table, self.interval_s = run_id, table, interval_s
+        # Schedule acquisitions ahead of the coverage deadline. The observed
+        # interval is checked between completed samples and includes network IO.
+        self.acquisition_interval_s = interval_s - min(2.0, interval_s / 10)
         self._stats: dict[str, dict[str, int]] = {}
         self._stats_at = 0.0
         self._available_at: datetime | None = None
@@ -105,13 +108,13 @@ class HealthSampler:
             return dict(self._stats), self._available_at
 
     def _loop(self) -> None:
-        deadline = (self._sample_started_monotonic or time.monotonic()) + self.interval_s
+        deadline = (self._sample_started_monotonic or time.monotonic()) + self.acquisition_interval_s
         while not self._stop.wait(max(0.0, deadline - time.monotonic())):
             try:
                 self.sample()
             except Exception as exc:
                 self.errors.append(repr(exc)[:500])
-            deadline += self.interval_s
+            deadline += self.acquisition_interval_s
 
     def start(self) -> None:
         self._start_decoder_pool()

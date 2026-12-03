@@ -99,7 +99,7 @@ def test_metadata_archive_bytes_are_verified(tmp_path: Any) -> None:
         verify_metadata_inventory(inv, tmp_path)
 
 
-@pytest.mark.parametrize('initial_start,expected_wait', [(90.0, 20.0), (80.0, 10.0)])
+@pytest.mark.parametrize('initial_start,expected_wait', [(90.0, 18.0), (80.0, 8.0)])
 def test_first_deadline_is_anchored_to_initial_acquisition(
         monkeypatch: Any, initial_start: float, expected_wait: float) -> None:
     waits = []
@@ -109,7 +109,8 @@ def test_first_deadline_is_anchored_to_initial_acquisition(
     sampler._stop = SimpleNamespace(wait=lambda delay: waits.append(delay) or True)
     monkeypatch.setattr(health.time, 'monotonic', lambda: 100.0)
     sampler._loop()
-    assert waits == [expected_wait]  # Include nonzero initial acquisition, not just zero-duration reads.
+    assert waits == [expected_wait]
+    assert sampler.interval_s == 30
 
 
 @pytest.mark.parametrize('bad_field', [None, 'status', 'content'])

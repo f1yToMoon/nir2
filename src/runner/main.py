@@ -472,6 +472,7 @@ class Run:
                                     "errors": a.errors[:5]} for a in agents]},
             "invariants": inv_res, "orphans": orph, "spark_app_totals": app_totals,
             "health": {"samples": health.n, "errors": health.errors[:5],
+                       "acquisition_interval_s": health.acquisition_interval_s,
                        "coverage": coverage,
                        "max_snapshots": health.max_snapshots,
                        "max_metadata_bytes": health.max_metadata_bytes},
