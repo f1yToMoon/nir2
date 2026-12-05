@@ -16,6 +16,7 @@ import numpy as np
 import yaml
 from sklearn.metrics import average_precision_score, precision_recall_curve
 
+from analysis.metrics import WASTED
 from capl.config import AnalyticConfig
 from capl.conflicts import ConflictContext, ConflictMatrix
 from capl.features import CommitObservation, poisson_probability, recent_conflicts
@@ -25,6 +26,8 @@ WINDOW_S = 120
 COLLECTION = "stage4_E2_first_half"
 COMPARISON = "stage4_E3_preliminary"
 LABELS = {"committed": 0, "retry_exhausted": 0, "data_conflict": 1}
+START_PHASES = ("load", "cooldown", "drain", "not_started")
+START_HORIZONS = {"load": ("load",), "load_and_cooldown": ("load", "cooldown")}
 
 
 def read_json(path: Path, name: str) -> Any:
@@ -86,6 +89,49 @@ def ops(run: Run) -> list[dict[str, Any]]:
             if r["controlled"] and r["in_metrics"] and r["started_at"] is not None]
 
 
+def start_phase(run: Run, started_at: str | None) -> str:
+    if started_at is None:
+        return "not_started"
+    scenario = run.info["params"]["scenario"]
+    offset = epoch(started_at) - epoch(run.info["started_at"])
+    load_end = scenario["warmup_s"] + scenario["duration_s"]
+    if offset < load_end:
+        return "load"
+    if offset < load_end + scenario["cooldown_s"]:
+        return "cooldown"
+    return "drain"
+
+
+def comparison_phases(run: Run) -> dict[str, Any]:
+    result = {phase: {"operations": 0, "cpu_ms": 0, "lost_cpu_ms": 0, "outcomes": Counter()}
+              for phase in START_PHASES}
+    completions: Counter[str] = Counter()
+    for row in read_json(run.path, "ops"):
+        if not (row["controlled"] and row["in_metrics"]):
+            continue
+        phase = result[start_phase(run, row["started_at"])]
+        cpu_ms = row["cpu_ms"] or 0
+        phase["operations"] += 1
+        phase["cpu_ms"] += cpu_ms
+        if row["outcome"] in WASTED:
+            phase["lost_cpu_ms"] += cpu_ms
+        phase["outcomes"][row["outcome"] or "none"] += 1
+        if row["outcome"] == "committed":
+            completions[start_phase(run, row["finished_at"])] += 1
+    if (sum(p["operations"] for p in result.values()) != run.summary["n_ops"]
+            or sum((p["outcomes"] for p in result.values()), Counter())
+            != run.summary["detail"]["outcomes"]
+            or sum(p["cpu_ms"] for p in result.values()) / 1000
+            != run.summary["detail"]["controlled_cpu_s"]
+            or sum(p["lost_cpu_ms"] for p in result.values()) / 1000 != run.summary["wasted_cpu_s"]):
+        raise ValueError(f"start phases do not reconcile with run_summary: {run.info['run_id']}")
+    return {phase: {"operations": counts["operations"],
+                    "cpu_s": counts["cpu_ms"] / 1000, "outcomes": dict(counts["outcomes"]),
+                    "wasted_cpu_s": counts["lost_cpu_ms"] / 1000,
+                    "commits_finished_in_phase": completions[phase]}
+            for phase, counts in result.items()}
+
+
 def observations(path: Path) -> dict[str, list[CommitObservation]]:
     parts = defaultdict(set)
     for r in read_json(path, "commit_partitions"):
@@ -127,7 +173,8 @@ def score_run(run: Run, rows: list[dict[str, Any]], reference: AnalyticConfig,
             raise ValueError(f"negative duration of {r['op_id']}")
         output.append({
             "op_id": r["op_id"], "run_id": run.info["run_id"], "label": LABELS[r["outcome"]],
-            "start_at": r["started_at"], "partitions": r["footprint_started"], "bytes_est": r["bytes_est"],
+            "start_at": r["started_at"], "start_phase": start_phase(run, r["started_at"]),
+            "partitions": r["footprint_started"], "bytes_est": r["bytes_est"],
             "predicted_duration_s": duration, "actual_duration_s": actual_duration,
             "history_snapshot_ids": sorted(history),
             "prior": poisson_probability(len(history), WINDOW_S, duration),
@@ -174,7 +221,6 @@ def comparability(runs: list[Run]) -> dict[str, Any]:
     for r in runs:
         if not r.collection:
             cells[(r.scenario, r.info["concurrency"], r.info["seed"])][r.info["policy"]] = r
-    grouped = defaultdict(lambda: defaultdict(list))
     pairs = []
     keys = ("wasted_cpu_s", "goodput_commits_per_min", "debt_mean", "debt_max", "delay_p95_s",
             "sla_violations", "n_ops", "n_k2", "n_k1_fail")
@@ -183,54 +229,108 @@ def comparability(runs: list[Run]) -> dict[str, Any]:
             continue
         base, p4 = pair["P0"], pair["P4"]
         benefit = base.summary["wasted_cpu_s"] - p4.summary["wasted_cpu_s"]
-        grouped[scenario][seed].append(benefit)
+        phases = {policy: comparison_phases(run) for policy, run in pair.items()}
+        by_horizon = {name: sum(phases["P0"][p]["wasted_cpu_s"] - phases["P4"][p]["wasted_cpu_s"]
+                                for p in included) for name, included in START_HORIZONS.items()}
+        events = {policy: read_json(run.path, "run-result")["stream_freshness"]["n_expected"]
+                  for policy, run in pair.items()}
         pairs.append({"scenario": scenario, "level": level, "seed": seed, "difference": benefit,
+                      "start_horizon_difference": by_horizon,
+                      "p4_background_event_increase": (events["P4"] / events["P0"] - 1
+                                                       if events["P0"] else None),
                       **{p: {"run_id": r.info["run_id"], **{k: r.summary[k] for k in keys},
+                             "by_start_phase": phases[p],
+                             "background_events": events[p],
                              "outcomes": r.summary["detail"]["outcomes"]} for p, r in pair.items()}})
+
+    effects = paired_effects(pairs, lambda pair: pair["difference"])
+    return {"met": sum(e["ci95"] is not None and e["difference"] > 0 for e in effects) >= 2,
+            "effects": effects, "pairs": pairs,
+            "start_horizon_sensitivity": {
+                name: paired_effects(
+                    pairs, lambda pair, cutoff=name: pair["start_horizon_difference"][cutoff],
+                )
+                for name in START_HORIZONS
+            }}
+
+
+def paired_effects(pairs: list[dict[str, Any]],
+                   difference: Callable[[dict[str, Any]], float]) -> list[dict[str, Any]]:
+    grouped = defaultdict(lambda: defaultdict(list))
+    for pair in pairs:
+        grouped[pair["scenario"]][pair["seed"]].append(difference(pair))
 
     def mean_difference(groups: list[list[float]]) -> float:
         return fmean(v for group in groups for v in group)
 
-    effects = [{"scenario": scenario, "n_seeds": len(groups),
-                "difference": mean_difference(list(groups.values())),
-                "ci95": bootstrap(list(groups.values()), mean_difference)}
-               for scenario, groups in sorted(grouped.items())]
-    return {"met": sum(e["ci95"] is not None and e["difference"] > 0 for e in effects) >= 2,
-            "effects": effects, "pairs": pairs}
+    return [{"scenario": scenario, "n_seeds": len(groups),
+             "difference": mean_difference(list(groups.values())),
+             "ci95": bootstrap(list(groups.values()), mean_difference)}
+            for scenario, groups in sorted(grouped.items())]
 
 
-def predictability(groups: dict[tuple[str, str, str], list[list[dict[str, Any]]]]) -> dict[str, Any]:
-    rows = [r for runs in groups.values() for run in runs for r in run]
-    y = np.array([row["label"] for row in rows])
-    if not len(y) or np.unique(y).size < 2:
-        return {"met": False, "n": len(y), "positive": int(y.sum()), "average_precision": {}}
-    names = ("prior", "p4", "retrospective")
-    scores = {name: np.array([r[name] for r in rows]) for name in names}
+def precision_intervals(y: np.ndarray, scores: dict[str, np.ndarray],
+                        strata: list[list[np.ndarray]]) -> dict[str, Any]:
     rng = np.random.default_rng(4)
     distribution = defaultdict(list)
-    if all(len(runs) >= 2 for runs in groups.values()):
-        positions = defaultdict(list)
-        for i, r in enumerate(rows):
-            positions[r["run_id"]].append(i)
-        strata = [[np.array(positions[run[0]["run_id"]], dtype=int) if run
-                   else np.array([], dtype=int) for run in runs] for runs in groups.values()]
+    if strata and all(len(units) >= 2 for units in strata):
         for _ in range(BOOTSTRAPS):
             chosen = np.concatenate([runs[i] for runs in strata
                                      for i in rng.integers(0, len(runs), len(runs))])
             labels = y[chosen]
             if np.unique(labels).size < 2:
                 continue
-            for name in names:
-                value = float(average_precision_score(labels, scores[name][chosen]))
+            for name, score in scores.items():
+                value = float(average_precision_score(labels, score[chosen]))
                 distribution[name].append(value)
                 if name == "prior":
                     distribution["margin"].append(value - 2 * labels.mean())
-    margin = interval(distribution["margin"])
+    return {"bootstrap_draws": len(distribution["margin"]),
+            "margin_ci95": interval(distribution["margin"]),
+            "average_precision_ci95": {name: interval(distribution[name]) for name in scores}}
+
+
+ScoredRuns = dict[tuple[str, str, str], dict[int, list[dict[str, Any]]]]
+
+
+def predictability(groups: ScoredRuns, phases: tuple[str, ...] = START_PHASES) -> dict[str, Any]:
+    rows = []
+    strata = []
+    by_seed = defaultdict(list)
+    for runs in groups.values():
+        stratum = []
+        for seed, run in runs.items():
+            selected = [r for r in run if r["start_phase"] in phases]
+            indexes = np.arange(len(rows), len(rows) + len(selected), dtype=int)
+            rows.extend(selected)
+            stratum.append(indexes)
+            by_seed[seed].append(indexes)
+        strata.append(stratum)
+    y = np.array([row["label"] for row in rows])
+    if np.unique(y).size < 2:
+        return {"met": False, "n": len(y), "positive": int(y.sum()), "average_precision": {}}
+    names = ("prior", "p4", "retrospective")
+    scores = {name: np.array([r[name] for r in rows]) for name in names}
+    blocks = {seed: np.concatenate(parts) for seed, parts in sorted(by_seed.items())}
+    boot = precision_intervals(y, scores, [list(blocks.values())])
+    registered = precision_intervals(y, scores, strata)
+    by_seed_stats = []
+    for seed, block in blocks.items():
+        labels = y[block]
+        share = float(labels.mean()) if labels.size else None
+        ap = (float(average_precision_score(labels, scores["prior"][block]))
+              if np.unique(labels).size == 2 else None)
+        by_seed_stats.append({"seed": seed, "n": len(labels), "positive": int(labels.sum()),
+                              "prior_ap": ap,
+                              "margin": ap - 2 * share if ap is not None and share is not None else None})
+    margin = boot["margin_ci95"]
     return {"met": margin is not None and margin[0] > 0, "n": len(y), "positive": int(y.sum()),
-            "positive_share": float(y.mean()), "bootstrap_draws": len(distribution["margin"]),
-            "n_runs": sum(map(len, groups.values())), "margin_ci95": margin,
+            "positive_share": float(y.mean()), "bootstrap_draws": boot["bootstrap_draws"],
+            "n_runs": sum(map(len, groups.values())), "n_seed_blocks": len(blocks),
+            "margin_ci95": margin, "by_seed": by_seed_stats,
+            "registered_stratified_bootstrap": registered,
             "average_precision": {name: {"estimate": float(average_precision_score(y, score)),
-                                         "ci95": interval(distribution[name])}
+                                         "ci95": boot["average_precision_ci95"][name]}
                                   for name, score in scores.items()}}
 
 
@@ -271,26 +371,35 @@ def main() -> None:
     args = parser.parse_args()
     runs, excluded = load_runs(args.evidence, args.replacements)
     reference, matrix = read_analytic(args.reference_config), ConflictMatrix(args.matrix)
-    groups = defaultdict(list)
-    outcomes: Counter[str] = Counter()
+    groups: ScoredRuns = defaultdict(dict)
+    outcomes_by_phase: dict[str, Counter[str]] = defaultdict(Counter)
     for r in runs:
         if r.collection:
             observed = ops(r)
-            outcomes.update(o["outcome"] for o in observed)
+            for o in observed:
+                outcomes_by_phase[start_phase(r, o["started_at"])][o["outcome"]] += 1
             group = (r.scenario, r.info["policy"], r.info["concurrency"])
-            groups[group].append(score_run(r, observed, reference, matrix))
-    count, positives = outcomes.total(), outcomes["data_conflict"]
+            groups[group][r.info["seed"]] = score_run(r, observed, reference, matrix)
+    outcomes = sum(outcomes_by_phase.values(), Counter())
+    within = outcomes_by_phase["load"]
     report = {"runs": [r.info["run_id"] for r in runs], "excluded_runs": excluded,
               "n_collection_runs": sum(r.collection for r in runs),
               "n_comparison_runs": sum(not r.collection for r in runs),
               "complete": sum(r.collection for r in runs) == 40 and sum(not r.collection for r in runs) == 24,
               "significance": significance(runs), "predictability": predictability(groups),
+              "predictability_start_horizon_sensitivity": {
+                  name: predictability(groups, phases) for name, phases in START_HORIZONS.items()
+              },
               "comparison": comparability(runs),
-              "volume": {"met": count >= 1500 and positives >= 150, "n": count,
-                         "positive": positives, "outcomes": dict(outcomes)}}
+              "volume": {"met": within.total() >= 1500 and within["data_conflict"] >= 150,
+                         "n": within.total(), "positive": within["data_conflict"],
+                         "outcomes": dict(within), "submitted_cohort": {
+                             "n": outcomes.total(), "positive": outcomes["data_conflict"],
+                             "outcomes": dict(outcomes),
+                         }, "outcomes_by_start_phase": outcomes_by_phase}}
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "metrics.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-    rows = [row for group in groups.values() for run in group for row in run]
+    rows = [row for group in groups.values() for run in group.values() for row in run]
     with gzip.open(args.out / "scores.json.gz", "wt") as target:
         json.dump(rows, target, ensure_ascii=False)
     plots(args.out, report, rows)

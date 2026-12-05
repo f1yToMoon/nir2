@@ -1,0 +1,157 @@
+{
+  "run_id": "stage4_direct_attempts_r1",
+  "attempts": [
+    {
+      "kind": "property_update",
+      "op_id": "stage4_direct_attempts_r1-property_update",
+      "path": "/v1/namespaces/stage4_direct_attempts_r1/tables/control",
+      "request": {
+        "requirements": [],
+        "updates": [
+          {
+            "action": "set-properties",
+            "updates": {
+              "capl.control.property_update": "1"
+            }
+          }
+        ]
+      },
+      "http_status": 200,
+      "response": {
+        "metadata-location": "s3://warehouse/stage4_direct_attempts_r1/control/metadata/00001-19d931ab-abf4-4cec-af2b-f54844da30e2.metadata.json",
+        "metadata": {
+          "format-version": 2,
+          "table-uuid": "39fb7344-c94a-4025-9ea3-4999f3d6cf1b",
+          "location": "s3://warehouse/stage4_direct_attempts_r1/control",
+          "last-sequence-number": 0,
+          "last-updated-ms": 1796493673728,
+          "last-column-id": 1,
+          "current-schema-id": 0,
+          "schemas": [
+            {
+              "type": "struct",
+              "schema-id": 0,
+              "fields": [
+                {
+                  "id": 1,
+                  "name": "id",
+                  "required": true,
+                  "type": "long"
+                }
+              ]
+            }
+          ],
+          "default-spec-id": 0,
+          "partition-specs": [
+            {
+              "spec-id": 0,
+              "fields": []
+            }
+          ],
+          "last-partition-id": 999,
+          "default-sort-order-id": 0,
+          "sort-orders": [
+            {
+              "order-id": 0,
+              "fields": []
+            }
+          ],
+          "properties": {
+            "capl.control.property_update": "1",
+            "write.parquet.compression-codec": "zstd"
+          },
+          "current-snapshot-id": -1,
+          "refs": {},
+          "snapshots": [],
+          "statistics": [],
+          "partition-statistics": [],
+          "snapshot-log": [],
+          "metadata-log": [
+            {
+              "timestamp-ms": 1796493673708,
+              "metadata-file": "s3://warehouse/stage4_direct_attempts_r1/control/metadata/00000-765618ac-abaa-45bb-b3b1-aef9cf9b654e.metadata.json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "stale_requirement",
+      "op_id": "stage4_direct_attempts_r1-stale_requirement",
+      "path": "/v1/namespaces/stage4_direct_attempts_r1/tables/control",
+      "request": {
+        "requirements": [
+          {
+            "type": "assert-ref-snapshot-id",
+            "ref": "main",
+            "snapshot-id": 1
+          }
+        ],
+        "updates": [
+          {
+            "action": "set-properties",
+            "updates": {
+              "capl.control.stale_requirement": "1"
+            }
+          }
+        ]
+      },
+      "http_status": 409,
+      "response": {
+        "error": {
+          "message": "Requirement failed: branch or tag main is missing, expected 1",
+          "type": "CommitFailedException",
+          "code": 409,
+          "stack": [
+            "org.apache.iceberg.exceptions.CommitFailedException: Requirement failed: branch or tag main is missing, expected 1",
+            "\tat org.apache.iceberg.UpdateRequirement$AssertRefSnapshotID.validate(UpdateRequirement.java:123)",
+            "\tat org.apache.iceberg.rest.CatalogHandlers.lambda$commit$7(CatalogHandlers.java:631)",
+            "\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)",
+            "\tat org.apache.iceberg.rest.CatalogHandlers.lambda$commit$9(CatalogHandlers.java:631)",
+            "\tat org.apache.iceberg.util.Tasks$Builder.runTaskWithRetry(Tasks.java:413)",
+            "\tat org.apache.iceberg.util.Tasks$Builder.runSingleThreaded(Tasks.java:219)",
+            "\tat org.apache.iceberg.util.Tasks$Builder.run(Tasks.java:203)",
+            "\tat org.apache.iceberg.util.Tasks$Builder.run(Tasks.java:196)",
+            "\tat org.apache.iceberg.rest.CatalogHandlers.commit(CatalogHandlers.java:624)",
+            "\tat org.apache.iceberg.rest.CatalogHandlers.updateTable(CatalogHandlers.java:565)",
+            "\tat org.apache.iceberg.rest.RESTCatalogAdapter.lambda$handleRequest$9(RESTCatalogAdapter.java:400)",
+            "\tat org.apache.iceberg.rest.CatalogHandlers.withIdempotencyInternal(CatalogHandlers.java:150)",
+            "\tat org.apache.iceberg.rest.CatalogHandlers.withIdempotency(CatalogHandlers.java:133)",
+            "\tat org.apache.iceberg.rest.RESTCatalogAdapter.handleRequest(RESTCatalogAdapter.java:396)",
+            "\tat org.apache.iceberg.rest.RESTServerCatalogAdapter.handleRequest(RESTServerCatalogAdapter.java:54)",
+            "\tat org.apache.iceberg.rest.RESTCatalogAdapter.execute(RESTCatalogAdapter.java:633)",
+            "\tat org.apache.iceberg.rest.RESTCatalogAdapter.execute(RESTCatalogAdapter.java:613)",
+            "\tat org.apache.iceberg.rest.RESTCatalogServlet.execute(RESTCatalogServlet.java:110)",
+            "\tat org.apache.iceberg.rest.RESTCatalogServlet.doPost(RESTCatalogServlet.java:79)",
+            "\tat jakarta.servlet.http.HttpServlet.service(HttpServlet.java:547)",
+            "\tat jakarta.servlet.http.HttpServlet.service(HttpServlet.java:614)",
+            "\tat org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)",
+            "\tat org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1622)",
+            "\tat org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)",
+            "\tat org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)",
+            "\tat org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)",
+            "\tat org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)",
+            "\tat org.eclipse.jetty.compression.server.CompressionHandler.handle(CompressionHandler.java:343)",
+            "\tat org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1226)",
+            "\tat org.eclipse.jetty.server.Server.handle(Server.java:197)",
+            "\tat org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:788)",
+            "\tat org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)",
+            "\tat org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1809)",
+            "\tat org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+            "\tat org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)",
+            "\tat org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+            "\tat org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+            "\tat org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+            "\tat org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+            "\tat org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+            "\tat org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:317)",
+            "\tat org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)",
+            "\tat org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)",
+            "\tat org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)",
+            "\tat java.base/java.lang.Thread.run(Thread.java:840)"
+          ]
+        }
+      }
+    }
+  ]
+}
