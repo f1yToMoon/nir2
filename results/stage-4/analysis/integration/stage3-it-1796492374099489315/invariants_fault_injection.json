@@ -1,0 +1,791 @@
+{
+ "run_id": "stage4_E2_first_half-S5-P0-high-s102",
+ "telemetry_run_id": "stage3-it-1796492374099489315",
+ "clean": {
+  "ledger_row_counts": {
+   "ok": true,
+   "partitions_checked": 288,
+   "mismatches": {},
+   "n_mismatches": 0,
+   "rows_by_origin": {
+    "stream": 5022900,
+    "golden": 30000000,
+    "merge": 78000
+   },
+   "journal_physical_records": 35100900,
+   "snapshot_total_records": 35100900,
+   "table_live_rows": 35100900,
+   "journal_commits": 197
+  },
+  "no_duplicate_event_ids": {
+   "ok": true,
+   "duplicates": 0,
+   "rows": 35100900
+  },
+  "committed_ops_in_lineage": {
+   "ok": true,
+   "lineage_len": 197,
+   "lineage_error": null,
+   "committed_checked": 29,
+   "missing": [],
+   "n_missing": 0
+  },
+  "aborted_ops_absent": {
+   "ok": true,
+   "failed_ops": 16,
+   "snapshots_in_lineage": [],
+   "aborted_rows_checked": 54000,
+   "aborted_rows_present": 0,
+   "lineage_error": null
+  },
+  "version_monotonic": {
+   "ok": true,
+   "rows_checked": 35100900,
+   "rows_expected_updated": 304956,
+   "mismatches": 0
+  },
+  "ok": true
+ },
+ "detected": {
+  "duplicate_row": [
+   "aborted_ops_absent",
+   "committed_ops_in_lineage",
+   "ledger_row_counts",
+   "no_duplicate_event_ids"
+  ],
+  "lost_row": [
+   "aborted_ops_absent",
+   "committed_ops_in_lineage",
+   "ledger_row_counts"
+  ],
+  "extra_update": [
+   "aborted_ops_absent",
+   "committed_ops_in_lineage",
+   "ledger_row_counts",
+   "version_monotonic"
+  ],
+  "aborted_row": [
+   "aborted_ops_absent",
+   "committed_ops_in_lineage",
+   "ledger_row_counts"
+  ],
+  "lineage": [
+   "committed_ops_in_lineage",
+   "ledger_row_counts"
+  ]
+ },
+ "details": {
+  "duplicate_row": {
+   "ledger_row_counts": {
+    "ok": false,
+    "partitions_checked": 288,
+    "mismatches": {
+     "dt=2026-11-02/key_bucket=6|golden": {
+      "expected": 124609,
+      "actual": 124610
+     }
+    },
+    "n_mismatches": 1,
+    "rows_by_origin": {
+     "stream": 5022900,
+     "golden": 30000001,
+     "merge": 78000
+    },
+    "journal_physical_records": 30000000,
+    "snapshot_total_records": 35100901,
+    "table_live_rows": 35100901,
+    "journal_commits": 0
+   },
+   "no_duplicate_event_ids": {
+    "ok": false,
+    "duplicates": 1,
+    "rows": 35100901
+   },
+   "committed_ops_in_lineage": {
+    "ok": false,
+    "lineage_len": 0,
+    "lineage_error": "snapshot 7617215507560112209 not in the proxy journal",
+    "committed_checked": 29,
+    "missing": [
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0000",
+      "snapshot_id": 5762820257406272961
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0000",
+      "snapshot_id": 1706712464593421576
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0002",
+      "snapshot_id": 2989486743438516008
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0001",
+      "snapshot_id": 3524761194467617709
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0003",
+      "snapshot_id": 8095811754954570879
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0002",
+      "snapshot_id": 5260940990850799366
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0003",
+      "snapshot_id": 782213287384247161
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0005",
+      "snapshot_id": 4250263878032440614
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0004",
+      "snapshot_id": 51705164769971642
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0007",
+      "snapshot_id": 1386012963808228056
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0005",
+      "snapshot_id": 3974955812648661588
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0008",
+      "snapshot_id": 2026376159177523461
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0009",
+      "snapshot_id": 5270620718390255738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0010",
+      "snapshot_id": 8860981512946477079
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0006",
+      "snapshot_id": 3293346550485351124
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0012",
+      "snapshot_id": 5967485845902445441
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0007",
+      "snapshot_id": 8081356625017076738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0008",
+      "snapshot_id": 2087205535157240255
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0013",
+      "snapshot_id": 5252168217674695033
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0014",
+      "snapshot_id": 726248904929515579
+     }
+    ],
+    "n_missing": 29
+   },
+   "aborted_ops_absent": {
+    "ok": false,
+    "failed_ops": 16,
+    "snapshots_in_lineage": [],
+    "aborted_rows_checked": 54000,
+    "aborted_rows_present": 0,
+    "lineage_error": "snapshot 7617215507560112209 not in the proxy journal"
+   },
+   "version_monotonic": {
+    "ok": true,
+    "rows_checked": 35100901,
+    "rows_expected_updated": 304956,
+    "mismatches": 0
+   },
+   "ok": false
+  },
+  "lost_row": {
+   "ledger_row_counts": {
+    "ok": false,
+    "partitions_checked": 288,
+    "mismatches": {
+     "dt=2026-11-30/key_bucket=0|stream": {
+      "expected": 595015,
+      "actual": 595014
+     }
+    },
+    "n_mismatches": 1,
+    "rows_by_origin": {
+     "stream": 5022899,
+     "merge": 78000,
+     "golden": 30000000
+    },
+    "journal_physical_records": 30000000,
+    "snapshot_total_records": 35100899,
+    "table_live_rows": 35100899,
+    "journal_commits": 0
+   },
+   "no_duplicate_event_ids": {
+    "ok": true,
+    "duplicates": 0,
+    "rows": 35100899
+   },
+   "committed_ops_in_lineage": {
+    "ok": false,
+    "lineage_len": 0,
+    "lineage_error": "snapshot 5899431455508348592 not in the proxy journal",
+    "committed_checked": 29,
+    "missing": [
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0000",
+      "snapshot_id": 5762820257406272961
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0000",
+      "snapshot_id": 1706712464593421576
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0002",
+      "snapshot_id": 2989486743438516008
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0001",
+      "snapshot_id": 3524761194467617709
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0003",
+      "snapshot_id": 8095811754954570879
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0002",
+      "snapshot_id": 5260940990850799366
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0003",
+      "snapshot_id": 782213287384247161
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0005",
+      "snapshot_id": 4250263878032440614
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0004",
+      "snapshot_id": 51705164769971642
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0007",
+      "snapshot_id": 1386012963808228056
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0005",
+      "snapshot_id": 3974955812648661588
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0008",
+      "snapshot_id": 2026376159177523461
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0009",
+      "snapshot_id": 5270620718390255738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0010",
+      "snapshot_id": 8860981512946477079
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0006",
+      "snapshot_id": 3293346550485351124
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0012",
+      "snapshot_id": 5967485845902445441
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0007",
+      "snapshot_id": 8081356625017076738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0008",
+      "snapshot_id": 2087205535157240255
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0013",
+      "snapshot_id": 5252168217674695033
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0014",
+      "snapshot_id": 726248904929515579
+     }
+    ],
+    "n_missing": 29
+   },
+   "aborted_ops_absent": {
+    "ok": false,
+    "failed_ops": 16,
+    "snapshots_in_lineage": [],
+    "aborted_rows_checked": 54000,
+    "aborted_rows_present": 0,
+    "lineage_error": "snapshot 5899431455508348592 not in the proxy journal"
+   },
+   "version_monotonic": {
+    "ok": true,
+    "rows_checked": 35100899,
+    "rows_expected_updated": 304956,
+    "mismatches": 0
+   },
+   "ok": false
+  },
+  "extra_update": {
+   "ledger_row_counts": {
+    "ok": false,
+    "partitions_checked": 288,
+    "mismatches": {},
+    "n_mismatches": 0,
+    "rows_by_origin": {
+     "golden": 30000000,
+     "stream": 5022900,
+     "merge": 78000
+    },
+    "journal_physical_records": 30000000,
+    "snapshot_total_records": 35100900,
+    "table_live_rows": 35100900,
+    "journal_commits": 0
+   },
+   "no_duplicate_event_ids": {
+    "ok": true,
+    "duplicates": 0,
+    "rows": 35100900
+   },
+   "committed_ops_in_lineage": {
+    "ok": false,
+    "lineage_len": 0,
+    "lineage_error": "snapshot 88236421235208314 not in the proxy journal",
+    "committed_checked": 29,
+    "missing": [
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0000",
+      "snapshot_id": 5762820257406272961
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0000",
+      "snapshot_id": 1706712464593421576
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0002",
+      "snapshot_id": 2989486743438516008
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0001",
+      "snapshot_id": 3524761194467617709
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0003",
+      "snapshot_id": 8095811754954570879
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0002",
+      "snapshot_id": 5260940990850799366
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0003",
+      "snapshot_id": 782213287384247161
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0005",
+      "snapshot_id": 4250263878032440614
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0004",
+      "snapshot_id": 51705164769971642
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0007",
+      "snapshot_id": 1386012963808228056
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0005",
+      "snapshot_id": 3974955812648661588
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0008",
+      "snapshot_id": 2026376159177523461
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0009",
+      "snapshot_id": 5270620718390255738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0010",
+      "snapshot_id": 8860981512946477079
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0006",
+      "snapshot_id": 3293346550485351124
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0012",
+      "snapshot_id": 5967485845902445441
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0007",
+      "snapshot_id": 8081356625017076738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0008",
+      "snapshot_id": 2087205535157240255
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0013",
+      "snapshot_id": 5252168217674695033
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0014",
+      "snapshot_id": 726248904929515579
+     }
+    ],
+    "n_missing": 29
+   },
+   "aborted_ops_absent": {
+    "ok": false,
+    "failed_ops": 16,
+    "snapshots_in_lineage": [],
+    "aborted_rows_checked": 54000,
+    "aborted_rows_present": 0,
+    "lineage_error": "snapshot 88236421235208314 not in the proxy journal"
+   },
+   "version_monotonic": {
+    "ok": false,
+    "rows_checked": 35100900,
+    "rows_expected_updated": 304956,
+    "mismatches": 1
+   },
+   "ok": false
+  },
+  "aborted_row": {
+   "ledger_row_counts": {
+    "ok": false,
+    "partitions_checked": 288,
+    "mismatches": {
+     "dt=2026-11-02/key_bucket=6|agent": {
+      "expected": 0,
+      "actual": 1
+     }
+    },
+    "n_mismatches": 1,
+    "rows_by_origin": {
+     "stream": 5022900,
+     "golden": 30000000,
+     "merge": 78000,
+     "agent": 1
+    },
+    "journal_physical_records": 30000000,
+    "snapshot_total_records": 35100901,
+    "table_live_rows": 35100901,
+    "journal_commits": 0
+   },
+   "no_duplicate_event_ids": {
+    "ok": true,
+    "duplicates": 0,
+    "rows": 35100901
+   },
+   "committed_ops_in_lineage": {
+    "ok": false,
+    "lineage_len": 0,
+    "lineage_error": "snapshot 5910054609708744142 not in the proxy journal",
+    "committed_checked": 29,
+    "missing": [
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0000",
+      "snapshot_id": 5762820257406272961
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0000",
+      "snapshot_id": 1706712464593421576
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0002",
+      "snapshot_id": 2989486743438516008
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0001",
+      "snapshot_id": 3524761194467617709
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0003",
+      "snapshot_id": 8095811754954570879
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0002",
+      "snapshot_id": 5260940990850799366
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0003",
+      "snapshot_id": 782213287384247161
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0005",
+      "snapshot_id": 4250263878032440614
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0004",
+      "snapshot_id": 51705164769971642
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0007",
+      "snapshot_id": 1386012963808228056
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0005",
+      "snapshot_id": 3974955812648661588
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0008",
+      "snapshot_id": 2026376159177523461
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0009",
+      "snapshot_id": 5270620718390255738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0010",
+      "snapshot_id": 8860981512946477079
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0006",
+      "snapshot_id": 3293346550485351124
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0012",
+      "snapshot_id": 5967485845902445441
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0007",
+      "snapshot_id": 8081356625017076738
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0008",
+      "snapshot_id": 2087205535157240255
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0013",
+      "snapshot_id": 5252168217674695033
+     },
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-cdc_merge-0014",
+      "snapshot_id": 726248904929515579
+     }
+    ],
+    "n_missing": 29
+   },
+   "aborted_ops_absent": {
+    "ok": false,
+    "failed_ops": 16,
+    "snapshots_in_lineage": [],
+    "aborted_rows_checked": 54001,
+    "aborted_rows_present": 1,
+    "lineage_error": "snapshot 5910054609708744142 not in the proxy journal"
+   },
+   "version_monotonic": {
+    "ok": true,
+    "rows_checked": 35100901,
+    "rows_expected_updated": 304956,
+    "mismatches": 0
+   },
+   "ok": false
+  },
+  "lineage": {
+   "ledger_row_counts": {
+    "ok": false,
+    "partitions_checked": 288,
+    "mismatches": {
+     "dt=2026-11-28/key_bucket=2|stream": {
+      "expected": 15814,
+      "actual": 14975
+     },
+     "dt=2026-11-30/key_bucket=1|stream": {
+      "expected": 595833,
+      "actual": 564407
+     },
+     "dt=2026-11-29/key_bucket=0|stream": {
+      "expected": 15826,
+      "actual": 15049
+     },
+     "dt=2026-11-29/key_bucket=1|stream": {
+      "expected": 15697,
+      "actual": 14821
+     },
+     "dt=2026-11-28/key_bucket=6|stream": {
+      "expected": 15831,
+      "actual": 15020
+     },
+     "dt=2026-11-30/key_bucket=5|stream": {
+      "expected": 597089,
+      "actual": 565562
+     },
+     "dt=2026-11-29/key_bucket=2|stream": {
+      "expected": 15687,
+      "actual": 14859
+     },
+     "dt=2026-11-30/key_bucket=2|stream": {
+      "expected": 596436,
+      "actual": 565245
+     },
+     "dt=2026-11-30/key_bucket=4|stream": {
+      "expected": 596576,
+      "actual": 564783
+     },
+     "dt=2026-11-28/key_bucket=5|stream": {
+      "expected": 15802,
+      "actual": 14954
+     },
+     "dt=2026-11-30/key_bucket=7|stream": {
+      "expected": 596129,
+      "actual": 564737
+     },
+     "dt=2026-11-29/key_bucket=5|stream": {
+      "expected": 15554,
+      "actual": 14766
+     },
+     "dt=2026-11-30/key_bucket=0|stream": {
+      "expected": 595015,
+      "actual": 563766
+     },
+     "dt=2026-11-30/key_bucket=6|stream": {
+      "expected": 596902,
+      "actual": 565517
+     },
+     "dt=2026-11-28/key_bucket=1|stream": {
+      "expected": 15862,
+      "actual": 15078
+     },
+     "dt=2026-11-28/key_bucket=4|stream": {
+      "expected": 15841,
+      "actual": 14998
+     },
+     "dt=2026-11-28/key_bucket=0|stream": {
+      "expected": 15732,
+      "actual": 14922
+     },
+     "dt=2026-11-29/key_bucket=6|stream": {
+      "expected": 15702,
+      "actual": 14883
+     },
+     "dt=2026-11-29/key_bucket=7|stream": {
+      "expected": 15663,
+      "actual": 14897
+     },
+     "dt=2026-11-29/key_bucket=3|stream": {
+      "expected": 15727,
+      "actual": 14925
+     },
+     "dt=2026-11-29/key_bucket=4|stream": {
+      "expected": 15765,
+      "actual": 14920
+     },
+     "dt=2026-11-28/key_bucket=3|stream": {
+      "expected": 15569,
+      "actual": 14752
+     },
+     "dt=2026-11-30/key_bucket=3|stream": {
+      "expected": 597419,
+      "actual": 566104
+     },
+     "dt=2026-11-28/key_bucket=7|stream": {
+      "expected": 15429,
+      "actual": 14660
+     }
+    },
+    "n_mismatches": 24,
+    "rows_by_origin": {
+     "stream": 4758600,
+     "golden": 30000000,
+     "merge": 78000
+    },
+    "journal_physical_records": 34836600,
+    "snapshot_total_records": 34836600,
+    "table_live_rows": 34836600,
+    "journal_commits": 187
+   },
+   "no_duplicate_event_ids": {
+    "ok": true,
+    "duplicates": 0,
+    "rows": 34836600
+   },
+   "committed_ops_in_lineage": {
+    "ok": false,
+    "lineage_len": 187,
+    "lineage_error": null,
+    "committed_checked": 29,
+    "missing": [
+     {
+      "op_id": "stage4_E2_first_half-S5-P0-high-s102-compaction-0015",
+      "snapshot_id": 2757561878140799776
+     }
+    ],
+    "n_missing": 1
+   },
+   "aborted_ops_absent": {
+    "ok": true,
+    "failed_ops": 16,
+    "snapshots_in_lineage": [],
+    "aborted_rows_checked": 54000,
+    "aborted_rows_present": 0,
+    "lineage_error": null
+   },
+   "version_monotonic": {
+    "ok": true,
+    "rows_checked": 34836600,
+    "rows_expected_updated": 304956,
+    "mismatches": 0
+   },
+   "ok": false
+  }
+ },
+ "after_restore": {
+  "ledger_row_counts": {
+   "ok": true,
+   "partitions_checked": 288,
+   "mismatches": {},
+   "n_mismatches": 0,
+   "rows_by_origin": {
+    "stream": 5022900,
+    "golden": 30000000,
+    "merge": 78000
+   },
+   "journal_physical_records": 35100900,
+   "snapshot_total_records": 35100900,
+   "table_live_rows": 35100900,
+   "journal_commits": 197
+  },
+  "no_duplicate_event_ids": {
+   "ok": true,
+   "duplicates": 0,
+   "rows": 35100900
+  },
+  "committed_ops_in_lineage": {
+   "ok": true,
+   "lineage_len": 197,
+   "lineage_error": null,
+   "committed_checked": 29,
+   "missing": [],
+   "n_missing": 0
+  },
+  "aborted_ops_absent": {
+   "ok": true,
+   "failed_ops": 16,
+   "snapshots_in_lineage": [],
+   "aborted_rows_checked": 54000,
+   "aborted_rows_present": 0,
+   "lineage_error": null
+  },
+  "version_monotonic": {
+   "ok": true,
+   "rows_checked": 35100900,
+   "rows_expected_updated": 304956,
+   "mismatches": 0
+  },
+  "ok": true
+ }
+}

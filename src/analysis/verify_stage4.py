@@ -4,17 +4,23 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 
-from analysis.gate_g2 import read_json
+from analysis.gate_g2 import COLLECTION, COMPARISON, load_runs, read_json
 from capl.debt import maintenance_debt
+from runner.batch import expand
+from runner.health import validate_health_rows
 from runner.history import history_bounds
 from runner.invariants import Invariants, Ledger
+from runner.stage4_checks import check_decisions
 
 
 def compare_debt(path: Path) -> list[dict[str, Any]]:
@@ -114,14 +120,89 @@ def check_direct(path: Path) -> dict[str, Any]:
             "events": len(delays), "changed_journal": {"removed_snapshot_id": removed, **after}}
 
 
+def check_series(root: Path, replacements: Path) -> dict[str, Any]:
+    manifest = json.loads((root / "manifest.json").read_text())
+    verified = 0
+    for run_id, run_files in manifest.items():
+        for name, file in run_files["files"].items():
+            path = root / run_id / name
+            with path.open("rb") as source:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+            assert digest == file["sha256"], path
+            verified += 1
+    qualified, excluded = load_runs(root, replacements)
+    matrix = yaml.safe_load(Path("config/experiments/matrix.yaml").read_text())
+    planned = {(series, r["scenario"], r["policy"], r["level"], r["seed"])
+               for series in (COMPARISON, COLLECTION) for r in expand(matrix, series)}
+    actual = {(r.info["params"]["series"], r.info["scenario"], r.info["policy"],
+               r.info["concurrency"], r.info["seed"]) for r in qualified}
+    assert actual == planned and len(qualified) == len(planned) == 64
+    pair_versions: dict[tuple[str, str, int], set[str]] = defaultdict(set)
+    for r in qualified:
+        if not r.collection:
+            pair_versions[(r.scenario, r.info["concurrency"], r.info["seed"])].add(r.info["git_sha"])
+    assert len(pair_versions) == 12 and all(len(versions) == 1 for versions in pair_versions.values())
+    result: dict[str, Any] = {"archives": len(manifest), "verified_files": verified,
+                              "qualified_runs": len(qualified), "same_version_pairs": len(pair_versions),
+                              "excluded_comparisons": len(excluded)}
+    max_gap = 0.0
+    health_samples = stream_events = decision_count = 0
+    exploratory: Counter[str] = Counter()
+    parse = datetime.fromisoformat
+    for run in qualified:
+        path = run.path
+        final = read_json(path, "run-result")
+        freshness = final["stream_freshness"]
+        rows = manifest[path.name]["stream_events"]
+        assert freshness["complete"] and rows == freshness["n_samples"] == freshness["n_expected"], path
+        stream_events += rows
+        meta = read_json(path, "table_meta")
+        for row in meta:
+            for key in ("at", "sample_started_at", "metadata_observed_at"):
+                row[key] = parse(row[key])
+        commits = read_json(path, "commit_attempts")
+        mutations = [{**c, "forwarded_at": parse(c["forwarded_at"])} for c in commits
+                     if c["http_status"] is not None and 200 <= c["http_status"] < 300
+                     and c["new_snapshot_id"] is not None]
+        coverage = validate_health_rows(meta, mutations, parse(final["t0"]), parse(final["t_end"]), 30)
+        assert coverage["ok"] and coverage["samples"] == final["health"]["samples"], path
+        health_samples += coverage["samples"]
+        max_gap = max(max_gap, coverage["max_gap_s"])
+        ops = read_json(path, "ops")
+        for op in ops:
+            for key in ("started_at", "finished_at"):
+                if op[key] is not None:
+                    op[key] = parse(op[key])
+        decisions = sorted(read_json(path, "decisions"), key=lambda d: d["at"])
+        for d in decisions:
+            d["at"] = parse(d["at"])
+        policy = run.info["policy"]
+        checked = check_decisions(ops, decisions, policy, epsilon=0.5)
+        assert checked["ok"] and checked["n_decisions"] == final["decisions"]["n_decisions"], path
+        decision_count += len(decisions)
+        if policy == "explore":
+            exploratory.update(d["action"] for d in decisions)
+    assert exploratory and exploratory["run_now"] and exploratory["delay"]
+    return {**result, "stream_events": stream_events, "health_samples": health_samples,
+            "max_ready_gap_s": max_gap, "decisions": decision_count, "explore_actions": dict(exploratory)}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--run", type=Path, required=True)
+    source = ap.add_mutually_exclusive_group(required=True)
+    source.add_argument("--run", type=Path)
+    source.add_argument("--evidence", type=Path)
+    ap.add_argument("--replacements", type=Path)
     ap.add_argument("--direct", action="store_true")
     args = ap.parse_args()
-    data = {"maintenance_debt_controls": compare_debt(args.run)}
-    if args.direct:
-        data["direct_control"] = check_direct(args.run)
+    if args.evidence:
+        if args.replacements is None:
+            ap.error("--evidence requires --replacements")
+        data = {"series": check_series(args.evidence, args.replacements)}
+    else:
+        data = {"maintenance_debt_controls": compare_debt(args.run)}
+        if args.direct:
+            data["direct_control"] = check_direct(args.run)
     print(json.dumps(data, indent=2, default=str, ensure_ascii=False))
 
 

@@ -70,22 +70,22 @@ analytic:
     min_wait_ms: 100
     max_wait_ms: 60000
     total_timeout_ms: 1800000
-  duration_fallback:                     # D = a + b * GB (до обучения модели длительности)
-    rewrite_data: {a_s: 20, b_s_per_gb: 90}
-    rewrite_deletes: {a_s: 15, b_s_per_gb: 60}
-    cow_dml: {a_s: 15, b_s_per_gb: 120}
+  duration_fallback:                     # D = a + b * GiB, калибровка на E2 seed 101
+    rewrite_data: {a_s: 1.9661863723127098, b_s_per_gb: 12.817554396443324}
+    rewrite_deletes: {a_s: 1.7324792295694353, b_s_per_gb: 0.0}
+    cow_dml: {a_s: 10.189164423618017, b_s_per_gb: 6.6181261283854935}
     mor_delete: {a_s: 10, b_s_per_gb: 40}
-    mor_update: {a_s: 10, b_s_per_gb: 40}
+    mor_update: {a_s: 1.3982388341158827, b_s_per_gb: 3.6824192931168502}
     mor_merge: {a_s: 10, b_s_per_gb: 40}
-    overwrite: {a_s: 10, b_s_per_gb: 60}
+    overwrite: {a_s: 0.0, b_s_per_gb: 48.91803317739273}
   cost_fallback_cpu_s_per_gb:
-    rewrite_data: 300
-    rewrite_deletes: 200
-    cow_dml: 400
+    rewrite_data: 39.390881185558996
+    rewrite_deletes: 10.255427879673993
+    cow_dml: 63.5338449879083
     mor_delete: 150
-    mor_update: 150
+    mor_update: 14.977515223503934
     mor_merge: 150
-    overwrite: 200
+    overwrite: 59.590041596916066
 
 policy:
   active: ${CAPL_POLICY}
