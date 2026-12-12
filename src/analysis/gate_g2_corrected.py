@@ -28,6 +28,7 @@ from analysis.gate_g2 import (
     significance,
 )
 from capl.conflicts import ConflictMatrix
+from capl.policies import MAINTENANCE
 from runner.batch import expand
 
 SERIES = ("stage4_G2_S2", "stage4_G2_S4", "stage4_G2_prediction")
@@ -39,8 +40,9 @@ def kafka_signature(result: dict[str, Any]) -> tuple[tuple[str, int, str], ...]:
         raise ValueError(f"{result['run_id']}: background horizon differs from the load horizon")
     signatures = []
     for feed in result["streams"]["kafka"]:
+        last_offered = feed["last_offered_s"]
         if (not feed["ok"] or feed["planned"] != feed["produced"]
-                or not 0 <= feed["last_offered_s"] < horizon or feed["errors"]):
+                or last_offered is None or not 0 <= last_offered < horizon or feed["errors"]):
             raise ValueError(f"{result['run_id']}: invalid Kafka input for {feed['stream']}")
         signatures.append((feed["stream"], feed["produced"], feed["offered_sha256"]))
     return tuple(sorted(signatures))
@@ -88,13 +90,21 @@ def run_metrics(run: Run, result: dict[str, Any]) -> dict[str, Any]:
             "maintenance_debt": latest[debt_metric] if latest else None,
             "debt_sample_age_s": cutoff - epoch(latest["at"]) if latest else None,
         }
-    keys = ("wasted_cpu_s", "delay_p95_s", "sla_violations", "n_ops",
+    keys = ("wasted_cpu_s", "wasted_cpu_base_expired_s", "delay_p95_s", "sla_violations", "n_ops",
             "background_cpu_s", "debt_mean", "debt_max", "stream_freshness_p95_s")
+    maintenance = [r for r in cohort if r["op_type"] in MAINTENANCE]
     return {"run_id": run.path.name, **{k: summary[k] for k in keys},
             "controlled_cpu_s": summary["detail"]["controlled_cpu_s"],
             "outcomes": summary["detail"]["outcomes"],
             "background_expire": summary["detail"]["background_expire"],
             "background_events": result["stream_freshness"]["n_expected"],
+            "maintenance": {
+                "intents": len(maintenance),
+                "partitions_requested": sum(len(r["footprint_requested"] or ()) for r in maintenance),
+                "partitions_committed": sum(len(r["footprint_executed"] or ()) for r in maintenance
+                                            if r["outcome"] == "committed"),
+                "narrowed_intents": sum(bool(r["scope_narrowed"]) for r in maintenance),
+            },
             "kafka": result["streams"]["kafka"], "horizons": horizons, "start_phases": phases}
 
 
@@ -159,10 +169,13 @@ def evaluate(runs: list[Run], results: dict[str, dict[str, Any]], reference_conf
     for (scenario, seed), block in sorted(blocks.items()):
         compare_inputs(block, results)
         metrics = {p: run_metrics(run, results[run.path.name]) for p, run in block.items()}
-        for policy in sorted(block.keys() - {"P0"}):
-            base, candidate = metrics["P0"], metrics[policy]
-            pairs[policy].append({"scenario": scenario, "seed": seed, "P0": base, policy: candidate,
-                                  "difference": base["wasted_cpu_s"] - candidate["wasted_cpu_s"]})
+        comparisons = [("P0", policy) for policy in sorted(block.keys() - {"P0"})]
+        comparisons.extend((policy, "P4") for policy in sorted(block.keys() & {"P1", "P2"}))
+        for control, candidate in comparisons:
+            pairs[f"{control}_minus_{candidate}"].append({
+                "scenario": scenario, "seed": seed, control: metrics[control], candidate: metrics[candidate],
+                "difference": metrics[control]["wasted_cpu_s"] - metrics[candidate]["wasted_cpu_s"],
+            })
     effects = {policy: paired_effects(values, lambda p: p["difference"]) for policy, values in pairs.items()}
     prediction = predictability(forecast)
     rows = [r for by_seed in forecast.values() for cell in by_seed.values() for r in cell]
@@ -180,7 +193,7 @@ def evaluate(runs: list[Run], results: dict[str, dict[str, Any]], reference_conf
         "predictability": prediction,
         "forecast_by_scenario": by_scenario,
         "comparison": {"met": sum(e["difference"] > 0 and e["ci95"] is not None
-                                  for e in effects["P4"]) >= 2, "effects": effects, "pairs": pairs},
+                                  for e in effects["P0_minus_P4"]) >= 2, "effects": effects, "pairs": pairs},
     }, rows
 
 
