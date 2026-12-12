@@ -2,7 +2,7 @@
 
 *Predicting Optimistic Concurrency Control Conflicts and Conflict-Aware Scheduling of Write and Maintenance Operations in a Data Lakehouse (Apache Iceberg)*
 
-> Декабрь 2026. Состояние этапов 0–4, актуальный обзор и план проверки вклада описаны в [аудите проекта](docs/research-audit.md). Измерения этапа 4 завершены. Решение о продолжении принимает автор на [контрольной точке G2](docs/gate-G2-report.md).
+> Декабрь 2026. Состояние этапов 0–4 и план проверки вклада описаны в [аудите проекта](docs/research-audit.md). После решения автора `CORRECT` выполняется [корректирующая серия G2](docs/decisions/ADR-022-fixed-background-horizon.md) с общим горизонтом фоновой нагрузки.
 
 ---
 
