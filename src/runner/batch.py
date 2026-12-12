@@ -41,10 +41,17 @@ def expand(matrix: dict[str, Any], series: str) -> list[dict[str, Any]]:
                         "variant": variant, "routing": routing, "overrides": s.get("overrides")})
     if s.get("paired_order"):
         order = {r["policy"]: i for i, r in enumerate(s["runs"])}
+
+        def arm_order(run: dict[str, Any]) -> int:
+            position = order[run["policy"]]
+            block = seeds.index(run["seed"])
+            if len(order) > 2:
+                return (position - block) % len(order)
+            return position if block % 2 == 0 else -position
+
         out.sort(key=lambda r: (
             s["scenarios"].index(r["scenario"]), s["concurrency"].index(r["level"]),
-            seeds.index(r["seed"]),
-            order[r["policy"]] if seeds.index(r["seed"]) % 2 == 0 else -order[r["policy"]],
+            seeds.index(r["seed"]), arm_order(r),
         ))
     return out
 

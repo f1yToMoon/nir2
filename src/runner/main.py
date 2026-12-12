@@ -42,6 +42,7 @@ from runner.invariants import Invariants, Ledger, orphan_scan
 from runner.ops.executor import OpExecutor, RunCtx, load_table_state, now
 from runner.resume import require_valid_result, results_dir
 from runner.slots import SlotPool, build_session, job_scope
+from runner.streaming import FlinkStream, KafkaFeed, SparkAgents
 
 UTC = timezone.utc  # noqa: UP017 — runner image is Python 3.10
 GOLDEN_DIR = REPO / "data" / "golden"
@@ -271,7 +272,8 @@ class Run:
                               n_agents=n_agents,
                               maintenance_writer=sc.expire.writer_class if sc.expire else "maintenance")
         try:
-            return self._execute(spark, db, gj, dg)
+            with contextlib.ExitStack() as cleanup:
+                return self._execute(spark, db, gj, dg, cleanup)
         except BaseException:
             db.update_run(self.run_id, status="failed", finished_at=now(),
                           notes=traceback.format_exc()[-3000:])
@@ -289,7 +291,8 @@ class Run:
                     spark.stop()
                 db.close()
 
-    def _execute(self, spark: Any, db: DB, gj: dict[str, Any], dg: dict[str, Any]) -> int:
+    def _execute(self, spark: Any, db: DB, gj: dict[str, Any], dg: dict[str, Any],
+                 cleanup: contextlib.ExitStack) -> int:
         env, sc, args = self.env, self.sc, self.args
         table = sc.table.name
         if env.routing == "bypass":
@@ -313,8 +316,31 @@ class Run:
             assert live["commit.retry.min-wait-ms"] == "100"
             assert live["commit.retry.max-wait-ms"] == "60000"
         set_s3_latency(env, sc.s3_latency_ms.mean, sc.s3_latency_ms.jitter)
+        # Prepare empty streams before starting the experiment clock.
+        from runner.freshness import StreamFreshness
+        freshness = StreamFreshness(env, self.run_id, table)
+        feeds: list[KafkaFeed] = []
+        flinks: list[FlinkStream] = []
+        agents: list[SparkAgents] = []
+        a_off = 0
+        for i, s in enumerate(sc.streams):
+            if s.engine == "flink":
+                feed = KafkaFeed(env, sc, s, i, self.run_id, args.seed)
+                feed.create_topic()
+                flink = FlinkStream(env, sc, s, self.run_id, feed)
+                cleanup.callback(flink.cancel)
+                flink.start()
+                freshness.register(feed.events)
+                feeds.append(feed)
+                flinks.append(flink)
+            else:
+                agent = SparkAgents(spark, sc, s, i, self.run_id, args.seed, slot_offset=a_off)
+                a_off += s.writers
+                freshness.register(agent.events)
+                agents.append(agent)
         t0 = now()
         t0m = time.monotonic()
+        cutoff = t0m + sc.warmup_s + sc.duration_s
         capl_config_path = REPO / "config/capl.yaml"
         policy_cfg = load_config(capl_config_path).policy
         db.insert_run({
@@ -344,39 +370,22 @@ class Run:
         health.sample()
         health.start()
         # 2. uncontrolled writers
-        from runner.freshness import StreamFreshness
-        from runner.streaming import FlinkStream, KafkaFeed, SparkAgents
-        freshness = StreamFreshness(env, self.run_id, table)
-        feeds: list[KafkaFeed] = []
-        flinks: list[FlinkStream] = []
-        agents: list[SparkAgents] = []
-        a_off = 0
-        for i, s in enumerate(sc.streams):
-            if s.engine == "flink":
-                f = KafkaFeed(env, sc, s, i, self.run_id, args.seed, t0m)
-                f.create_topic()
-                fl = FlinkStream(env, sc, s, self.run_id, f)
-                freshness.register(f.events)
-                feeds.append(f)
-                flinks.append(fl)
-            else:
-                ag = SparkAgents(spark, sc, s, i, self.run_id, args.seed, t0m, slot_offset=a_off)
-                a_off += s.writers
-                freshness.register(ag.events)
-                agents.append(ag)
         freshness.start()
-        for fl, feed in zip(flinks, feeds, strict=True):
-            fl.start()
-            feed.start()
+        for feed in feeds:
+            cleanup.callback(feed.stop)
+            feed.start(t0m)
         for ag in agents:
-            ag.start()
+            cleanup.callback(ag.stop)
+            ag.start(t0m)
         log("streams started", flink=len(flinks), agents=sum(len(a.gens) for a in agents))
         # 3. background maintenance (ADR-008)
         stop_bg = threading.Event()
         bg_thr: Any = None
         if sc.expire:
             from pyspark import InheritableThread
-            bg_thr = InheritableThread(target=self._bg_expire, args=(ex, t0, t0m, stop_bg), daemon=True)
+            cleanup.callback(stop_bg.set)
+            bg_thr = InheritableThread(target=self._bg_expire, args=(ex, t0, t0m, cutoff, stop_bg),
+                                       daemon=True)
             bg_thr.start()
         # 4. controlled operations (P0: run now, limited by max_concurrent and slots)
         sems = {o.id: threading.Semaphore(o.max_concurrent) for o in sc.active_ops}
@@ -394,29 +403,33 @@ class Run:
                                                           idx, t0), daemon=True)
             th.start()
             threads.append(th)
-        end_gen = sc.warmup_s + sc.duration_s
-        time.sleep(max(0.0, end_gen - (time.monotonic() - t0m)))
+        time.sleep(max(0.0, cutoff - time.monotonic()))
         log("generation over", intents=len(self.intents))
-        # 5. cooldown: wait for operations
-        deadline = time.monotonic() + sc.cooldown_s
-        for th in threads:
-            th.join(timeout=max(0.0, deadline - time.monotonic()))
-        overrun = [r.intent.op_id for r, th in zip(self.records, threads, strict=False) if th.is_alive()]
-        for th in threads:
-            th.join(timeout=3600)
+        # 5. Drain input already offered independently of the managed workload.
+        with ThreadPoolExecutor(max_workers=max(1, len(flinks))) as drains:
+            flink_tasks = [drains.submit(self._drain_stream, fl) for fl in flinks]
+            deadline = cutoff + sc.cooldown_s
+            for th in threads:
+                th.join(timeout=max(0.0, deadline - time.monotonic()))
+            overrun = [r.intent.op_id for r, th in zip(self.records, threads, strict=True) if th.is_alive()]
+            drain_deadline = deadline + 3600
+            for th in threads:
+                th.join(timeout=max(0.0, drain_deadline - time.monotonic()))
+            if any(th.is_alive() for th in threads):
+                raise TimeoutError("managed operations did not finish during drain")
+            flink_out = [task.result() for task in flink_tasks]
         log("operations done", overrun_after_cooldown=len(overrun))
-        # 6. stop writers and maintenance
+        # 6. Finalize the last already-submitted appends and expire, then collect telemetry.
         for ag in agents:
             ag.stop()
-        for f in feeds:
-            f.stop()
-        flink_out = [fl.drain_and_stop() for fl in flinks]
         self.results["stream_freshness"] = freshness.stop()
         for f in feeds:
             f.delete_topic()
         stop_bg.set()
         if bg_thr is not None:
             bg_thr.join(timeout=1800)
+            if bg_thr.is_alive():
+                raise TimeoutError("expire operation did not finish during drain")
         health.stop()
         health.sample()
         t_end = now()
@@ -465,8 +478,8 @@ class Run:
             "scenario": sc.name, "variant": args.variant, "level": args.concurrency, "seed": args.seed,
             "policy": args.policy, "git_sha": git_sha(), "t0": t0.isoformat(), "t_end": t_end.isoformat(),
             "intents": len(self.intents), "overrun_after_cooldown": overrun,
-            "streams": {"kafka": [{"stream": f.stream.id, "produced": f.n, "errors": f.errors[:5]}
-                                  for f in feeds],
+            "background_horizon_s": sc.warmup_s + sc.duration_s,
+            "streams": {"kafka": [f.summary() for f in feeds],
                         "flink": flink_out,
                         "agents": [{"stream": a.stream.id, "ok": a.n_ok, "failed": a.n_fail,
                                     "errors": a.errors[:5]} for a in agents]},
@@ -504,7 +517,7 @@ class Run:
                   and (env.routing != "bypass" or bool(self.results["direct_capture"]["ok"]))
                   and self.results.get("decisions", {}).get("ok", True)
                   and self.results.get("p2_check", {}).get("ok", True) and cpu_ok
-                  and all(not feed.errors for feed in feeds)
+                  and all(row["ok"] for row in self.results["streams"]["kafka"])
                   and all(fl["final_lag"] == 0 for fl in flink_out),
             "incomplete_cost": incomplete_cost, "runner_errors": runner_errors,
             "footprint_errors": footprint_errors, "cpu_accounting_ok": cpu_ok}
@@ -545,7 +558,13 @@ class Run:
         log("op", op_id=it.op_id, outcome=rec.row.get("outcome"), attempts=rec.row.get("attempts"),
             cpu_s=round((rec.row.get("cpu_ms") or 0) / 1000, 1))
 
-    def _bg_expire(self, ex: OpExecutor, t0: datetime, t0m: float, stop: threading.Event) -> None:
+    @staticmethod
+    def _drain_stream(flink: FlinkStream) -> dict[str, Any]:
+        flink.feed.finish()
+        return flink.drain_and_stop()
+
+    def _bg_expire(self, ex: OpExecutor, t0: datetime, t0m: float, cutoff: float,
+                   stop: threading.Event) -> None:
         mx = self.sc.expire
         assert mx is not None
         op = scn.ControlledOp.model_validate({
@@ -554,8 +573,13 @@ class Run:
             "params": {"older_than_s": mx.older_than_s, "retain_last": mx.retain_last}})
         n = 0
         pool = self.sc.runner.spark_pool_by_type.get("expire", "maintenance")
-        while not stop.wait(max(0.0, (n + 1) * mx.interval_s - (time.monotonic() - t0m))):
+        while True:
             sched = (n + 1) * mx.interval_s
+            scheduled = t0m + sched
+            if scheduled >= cutoff or stop.wait(max(0.0, scheduled - time.monotonic())):
+                break
+            if time.monotonic() >= cutoff:
+                break
             it = Intent(op_id=f"{self.run_id}-bg_expire-{n:04d}", op_key="bg_expire", op_type="expire",
                         seq=n, t_offset_s=sched, sla_s=mx.interval_s, op_seed=n,
                         footprint={"selector": "table", "partitions": []})

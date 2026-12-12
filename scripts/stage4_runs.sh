@@ -11,9 +11,12 @@ if [ -n "$(git status --porcelain --untracked-files=all -- "${source_paths[@]}")
 fi
 run_sha=$(git rev-parse HEAD)
 results=results/stage-4
-mkdir -p "$results/logs" "$results/evidence"
 exec 9>"$results/series.lock"
 flock -n 9
+case "$series" in
+  correct|stage4_G2_*) results="$results/corrected" ;;
+esac
+mkdir -p "$results/logs" "$results/evidence"
 compose=(docker compose --env-file infra/.env -f infra/docker-compose.yml)
 replacement_args=()
 if [ -f "$results/replacements.json" ]; then
@@ -38,6 +41,14 @@ case "$series" in
     run_series stage4_E2_first_half
     ;;
   stage4_p2_check|stage4_E3_preliminary|stage4_E2_first_half)
+    run_series "$series" "$@"
+    ;;
+  correct)
+    run_series stage4_G2_S2 "$@"
+    run_series stage4_G2_S4 "$@"
+    run_series stage4_G2_prediction "$@"
+    ;;
+  stage4_G2_S2|stage4_G2_S4|stage4_G2_prediction)
     run_series "$series" "$@"
     ;;
   *)

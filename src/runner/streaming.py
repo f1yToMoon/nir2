@@ -12,24 +12,43 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
+import math
 import re
 import threading
 import time
 from array import array
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta
+from datetime import time as day_time
 from typing import Any
 
 import requests
 
 from runner.datagen import EventGen, partition_of
 from runner.env import REPO, Env
-from runner.intents import partition_str
+from runner.intents import drift_factor, partition_str
 from runner.scenario import Scenario, Stream
 from runner.slots import job_scope
 
 FLINK_SQL_DIR = REPO / "infra" / "flink" / "sql"
+KAFKA_TICK_S = 0.1
+
+
+def kafka_batches(sc: Scenario, stream: Stream) -> list[int]:
+    """Offer the same seeded batches at the same offsets in every policy arm."""
+    horizon_s = sc.warmup_s + sc.duration_s
+    counts = []
+    owed = 0.0
+    for tick in range(math.ceil(horizon_s / KAFKA_TICK_S)):
+        offset = tick * KAFKA_TICK_S
+        interval = min(KAFKA_TICK_S, max(0.0, horizon_s - offset))
+        owed += stream.rate_events_per_s * drift_factor(sc, offset, "streams") * interval
+        whole = int(owed + 1e-9)
+        counts.append(whole)
+        owed -= whole
+    return counts
 
 
 class EventLog:
@@ -77,16 +96,19 @@ class EventLog:
 
 class KafkaFeed:
     def __init__(self, env: Env, sc: Scenario, stream: Stream, stream_idx: int, run_id: str,
-                 seed: int, t0_mono: float) -> None:
+                 seed: int) -> None:
         self.env, self.sc, self.stream = env, sc, stream
         # attempt stamp: a topic left by an aborted attempt of the same run id (same seed → same
         # event ids, earliest-offset) must never be read again (stage-3 S0 run: 1 277 600 duplicates)
         self.topic = f"capl-{run_id}-{stream.id}-{int(time.time())}".replace("_", "-")
         self.gen = EventGen(sc, stream, stream_idx, None, seed)
         self.first_id = self.gen.next_id
-        self.t0 = t0_mono
+        self.batches = kafka_batches(sc, stream)
+        self.planned = sum(self.batches)
         self.produced: Counter[str] = Counter()
         self.n = 0
+        self.offered_digest = hashlib.sha256()
+        self.last_offered_s: float | None = None
         self._stop = threading.Event()
         self._thr: threading.Thread | None = None
         self.errors: list[str] = []
@@ -114,53 +136,72 @@ class KafkaFeed:
             for f in AdminClient({"bootstrap.servers": self.env.kafka}).delete_topics([self.topic]).values():
                 f.result(timeout=30)
 
-    def _rate(self) -> float:
-        from runner.intents import drift_factor
-        return self.stream.rate_events_per_s * drift_factor(self.sc, time.monotonic() - self.t0,
-                                                            "streams")
-
-    def _loop(self) -> None:
+    def _loop(self, t0: float) -> None:
         from confluent_kafka import Producer
         p = Producer({"bootstrap.servers": self.env.kafka, "linger.ms": 20,
                       "enable.idempotence": True, "acks": "all"})
         nb = self.sc.table.n_buckets
-        tick = 0.1
-        owed = 0.0
-        nxt = time.monotonic()
-        while not self._stop.is_set():
-            owed += self._rate() * tick
-            k = int(owed)
-            owed -= k
-            if k:
-                for ev in self.gen.batch(k):
-                    generated_at = time.time()
+        cutoff = t0 + self.sc.warmup_s + self.sc.duration_s
+        logical_start = datetime.combine(self.sc.table.logical_today, day_time())
+        try:
+            for tick, count in enumerate(self.batches):
+                offset = tick * KAFKA_TICK_S
+                scheduled = t0 + offset
+                if self._stop.wait(max(0.0, scheduled - time.monotonic())):
+                    return
+                if time.monotonic() >= cutoff:
+                    return
+                if not count:
+                    continue
+                for ev in self.gen.batch(count, now=logical_start + timedelta(seconds=offset)):
+                    payload = json.dumps(ev).encode()
+                    d, b = partition_of(ev, nb)
+                    part = partition_str(date.fromisoformat(d), b)
                     while True:
+                        offered = time.monotonic()
+                        if offered >= cutoff or self._stop.is_set():
+                            return
+                        generated_at = time.time()
                         try:
-                            p.produce(self.topic, json.dumps(ev).encode(),
+                            p.produce(self.topic, payload,
                                       key=str(ev["key"]).encode())
                             break
                         except BufferError:
                             p.poll(0.05)
-                    d, b = partition_of(ev, nb)
-                    part = partition_str(date.fromisoformat(d), b)
+                    self.last_offered_s = offered - t0
+                    self.offered_digest.update(payload)
                     self.produced[part] += 1
                     self.events.add(ev["event_id"], ev["key"], part, generated_at)
                     self.n += 1
-            p.poll(0)
-            nxt += tick
-            self._stop.wait(max(0.0, nxt - time.monotonic()))
-        left = p.flush(60)
-        if left:
-            self.errors.append(f"{left} messages not delivered")
+                p.poll(0)
+        finally:
+            left = p.flush(60)
+            if left:
+                self.errors.append(f"{left} messages not delivered")
 
-    def start(self) -> None:
-        self._thr = threading.Thread(target=self._loop, name=f"kafka-{self.stream.id}", daemon=True)
+    def start(self, t0: float) -> None:
+        self._thr = threading.Thread(
+            target=self._loop, args=(t0,), name=f"kafka-{self.stream.id}", daemon=True)
         self._thr.start()
 
     def stop(self) -> None:
         self._stop.set()
+        self.finish()
+
+    def finish(self) -> None:
         if self._thr:
             self._thr.join(timeout=120)
+            if self._thr.is_alive():
+                self._stop.set()
+                raise TimeoutError(f"Kafka feed {self.stream.id} did not finish")
+
+    def summary(self) -> dict[str, Any]:
+        horizon_s = self.sc.warmup_s + self.sc.duration_s
+        return {"stream": self.stream.id, "planned": self.planned, "produced": self.n,
+                "offered_sha256": self.offered_digest.hexdigest(),
+                "last_offered_s": self.last_offered_s, "errors": self.errors[:5],
+                "ok": (self.n == self.planned and not self.errors
+                       and (self.last_offered_s is None or self.last_offered_s < horizon_s))}
 
     @property
     def id_range(self) -> tuple[int, int]:
@@ -297,18 +338,19 @@ class FlinkStream:
         if self.sid:
             with contextlib.suppress(Exception):
                 requests.delete(f"{self.env.flink_gateway}/v1/sessions/{self.sid}", timeout=10)
+        self.job_id = None
+        self.sid = None
 
 
 class SparkAgents:
     """`writers` threads appending `rate_events_per_s / writers` events every commit period."""
 
     def __init__(self, spark: Any, sc: Scenario, stream: Stream, stream_idx: int, run_id: str,
-                 seed: int, t0_mono: float, slot_offset: int = 0) -> None:
+                 seed: int, slot_offset: int = 0) -> None:
         self.spark, self.sc, self.stream, self.run_id = spark, sc, stream, run_id
         self.gens = [EventGen(sc, stream, stream_idx, w, seed) for w in range(stream.writers)]
         self.first_ids = [g.next_id for g in self.gens]
         self.slot_offset = slot_offset
-        self.t0 = t0_mono
         self.committed: Counter[str] = Counter()
         self.committed_ids: list[tuple[int, int]] = []     # [lo, hi) of successful appends
         self.failed_ids: list[tuple[int, int]] = []
@@ -337,14 +379,12 @@ class SparkAgents:
             StructField("amount", DoubleType()), StructField("status", StringType()),
             StructField("version", IntegerType()), StructField("payload", StringType())])
 
-    def _writer(self, w: int) -> None:
-        from datetime import datetime as _dt
-
-        from runner.intents import drift_factor
+    def _writer(self, w: int, t0: float) -> None:
         g = self.gens[w]
         slot = f"a{self.slot_offset + w}"
         table = f"{slot}.{self.sc.table.name}"
         period = self.stream.commit_period_s
+        cutoff = t0 + self.sc.warmup_s + self.sc.duration_s
         schema = self._schema()
         nb = self.sc.table.n_buckets
         # writers start spread over the period
@@ -352,20 +392,25 @@ class SparkAgents:
         n_commit = 0
         while not self._stop.is_set():
             t = time.monotonic()
+            if t >= cutoff:
+                break
             rate = self.stream.rate_events_per_s / len(self.gens) * drift_factor(
-                self.sc, t - self.t0, "streams")
+                self.sc, t - t0, "streams")
             n = max(1, round(rate * period))
             generated_at = time.time()
             evs = g.batch(n)
             lo, hi = evs[0]["event_id"], evs[-1]["event_id"] + 1
             rows = [(e["event_id"], e["key"], date.fromisoformat(e["dt"]),
-                     _dt.fromisoformat(e["event_ts"]), e["amount"], e["status"], e["version"],
+                     datetime.fromisoformat(e["event_ts"]), e["amount"], e["status"], e["version"],
                      e["payload"]) for e in evs]
             tag = f"agent-{self.run_id}-{w}-{n_commit}"
             n_commit += 1
             try:
                 with job_scope(self.spark, tag, f"agent {w}", "streaming"):
-                    self.spark.createDataFrame(rows, schema).writeTo(table).append()
+                    writer = self.spark.createDataFrame(rows, schema).writeTo(table)
+                    if time.monotonic() >= cutoff or self._stop.is_set():
+                        break
+                    writer.append()
                 with self._lock:
                     self.n_ok += 1
                     self.committed_ids.append((lo, hi))
@@ -379,12 +424,12 @@ class SparkAgents:
                     self.n_fail += 1
                     self.failed_ids.append((lo, hi))
                     self.errors.append(str(exc)[:300])
-            self._stop.wait(max(0.0, period - (time.monotonic() - t)))
+            self._stop.wait(max(0.0, min(cutoff, t + period) - time.monotonic()))
 
-    def start(self) -> None:
+    def start(self, t0: float) -> None:
         from pyspark import InheritableThread
         for w in range(len(self.gens)):
-            th = InheritableThread(target=self._writer, args=(w,), name=f"agent-{w}", daemon=True)
+            th = InheritableThread(target=self._writer, args=(w, t0), name=f"agent-{w}", daemon=True)
             th.start()
             self._threads.append(th)
 
@@ -392,3 +437,5 @@ class SparkAgents:
         self._stop.set()
         for th in self._threads:
             th.join(timeout=300)
+            if th.is_alive():
+                raise TimeoutError(f"Spark writer {th.name} did not finish")
