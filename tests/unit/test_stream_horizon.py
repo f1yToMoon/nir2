@@ -19,7 +19,7 @@ def test_kafka_offered_load_is_bounded_and_seeded(monkeypatch: Any) -> None:
     stream.rate_events_per_s = 30
     t0 = 100.0
 
-    def offer(*, full_queue: bool) -> tuple[dict[str, Any], list[bytes]]:
+    def offer(*, full_queue: bool, late_last_event: bool = False) -> tuple[dict[str, Any], list[bytes]]:
         at = t0
         sent: list[bytes] = []
 
@@ -38,6 +38,8 @@ def test_kafka_offered_load_is_bounded_and_seeded(monkeypatch: Any) -> None:
                     raise BufferError
                 assert at < t0 + sc.duration_s
                 sent.append(payload)
+                if late_last_event and len(sent) == 9:
+                    wait(0.11)
 
             def poll(self, seconds: float) -> None:
                 wait(seconds)
@@ -58,3 +60,5 @@ def test_kafka_offered_load_is_bounded_and_seeded(monkeypatch: Any) -> None:
     assert offer(full_queue=False) == (result, sent)
     short, discarded = offer(full_queue=True)
     assert not short["ok"] and short["planned"] == 9 and discarded == []
+    late, _ = offer(full_queue=False, late_last_event=True)
+    assert late["produced"] == late["planned"] and not late["ok"]

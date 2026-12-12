@@ -168,7 +168,7 @@ class KafkaFeed:
                             break
                         except BufferError:
                             p.poll(0.05)
-                    self.last_offered_s = offered - t0
+                    self.last_offered_s = time.monotonic() - t0
                     self.offered_digest.update(payload)
                     self.produced[part] += 1
                     self.events.add(ev["event_id"], ev["key"], part, generated_at)
@@ -334,12 +334,14 @@ class FlinkStream:
     def cancel(self) -> None:
         if self.job_id:
             with contextlib.suppress(Exception):
-                requests.patch(f"{self.env.flink_rest}/jobs/{self.job_id}?mode=cancel", timeout=15)
+                response = requests.patch(f"{self.env.flink_rest}/jobs/{self.job_id}?mode=cancel", timeout=15)
+                if response.ok or response.status_code == 404:
+                    self.job_id = None
         if self.sid:
             with contextlib.suppress(Exception):
-                requests.delete(f"{self.env.flink_gateway}/v1/sessions/{self.sid}", timeout=10)
-        self.job_id = None
-        self.sid = None
+                response = requests.delete(f"{self.env.flink_gateway}/v1/sessions/{self.sid}", timeout=10)
+                if response.ok or response.status_code == 404:
+                    self.sid = None
 
 
 class SparkAgents:
