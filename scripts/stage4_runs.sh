@@ -44,9 +44,19 @@ case "$series" in
     run_series "$series" "$@"
     ;;
   correct)
-    run_series stage4_G2_S2 "$@"
-    run_series stage4_G2_S4 "$@"
-    run_series stage4_G2_prediction "$@"
+    if (( $# )); then
+      echo "Run the complete G2 series with 'correct', or select one series explicitly." >&2
+      exit 2
+    fi
+    run_series stage4_G2_S2
+    run_series stage4_G2_S4
+    run_series stage4_G2_prediction
+    reference=$(mktemp)
+    trap 'rm -- "$reference"' EXIT
+    git show stage-3:config/capl.yaml > "$reference"
+    PYTHONPATH=src MPLBACKEND=Agg .venv/bin/python -m analysis.gate_g2_corrected \
+      --evidence "$results/evidence" --reference-config "$reference" --measurement-sha "$run_sha" \
+      --out "$results/analysis" "${replacement_args[@]}"
     ;;
   stage4_G2_S2|stage4_G2_S4|stage4_G2_prediction)
     run_series "$series" "$@"
