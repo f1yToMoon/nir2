@@ -691,8 +691,6 @@ def test_fail_open_under_load() -> None:
     time.sleep(3)
     fo_before = {r: _metric("capl_fail_open_total", {"stage": "advisor", "reason": r})
                  for r in ("AdvisorUnavailable", "RuntimeError", "TimeoutError")}
-    held_before = len([e for e in requests.get(f"{ADV_URL}/_capl/debug/last-commits", timeout=10).json()
-                       if e.get("held")])
     for fault in ("down", "error", "slow"):
         requests.put(f"{ADV_URL}/v1/debug/advisor", json={"fault": fault}, timeout=10).raise_for_status()
         phase["name"] = fault
@@ -703,6 +701,7 @@ def test_fail_open_under_load() -> None:
             time.sleep(0.5)
     requests.post(f"{ADV_URL}/v1/debug/run-stop", timeout=10)
     requests.put(f"{ADV_URL}/v1/debug/advisor", json={"fault": "none"}, timeout=10)
+    recovered_at_ms = round(time.time() * 1000)
     phase["name"] = "recovered"
     for s in slots:
         requests.post(f"{ADV_URL}/v1/debug/hold", json={"slot": s, "max_ms": 300}, timeout=10)
@@ -714,13 +713,19 @@ def test_fail_open_under_load() -> None:
     by_phase: dict[str, list[float]] = {}
     for e in log:
         by_phase.setdefault(e["phase"], []).append(e["ms"])
-    recent = requests.get(f"{ADV_URL}/_capl/debug/last-commits", timeout=10).json()
+    response = requests.get(f"{ADV_URL}/_capl/debug/last-commits", timeout=10)
+    response.raise_for_status()
+    recent = response.json()
+    # Older entries can be evicted during the test, so count held requests from this recovery.
+    held_after_recovery = sum(e.get("held") is True and e["run"] == RUN and e["slot"] in slots
+                              and e["ts"] >= recovered_at_ms for e in recent)
     rep = {
         "writers": len(slots), "errors": errors,
         "commits_by_phase": {k: len(v) for k, v in by_phase.items()},
         "max_append_ms_by_phase": {k: round(max(v), 1) for k, v in by_phase.items()},
         "fail_open_increments": {k: fo_after[k] - fo_before[k] for k in fo_before},
-        "held_commits_total_in_debug_log": len([e for e in recent if e.get("held")]) - held_before,
+        "debug_journal_entries": len(recent),
+        "held_commits_after_recovery": held_after_recovery,
     }
     _save("fail_open.json", rep)
     assert not errors, errors[:5]
@@ -729,4 +734,4 @@ def test_fail_open_under_load() -> None:
         # a 5 s hold would show up as ≥ 5000 ms appends; fail-open adds at most the 20 ms timeout
         assert max(by_phase[fault]) < 3000, rep
     assert all(v >= 10 for v in rep["fail_open_increments"].values()), rep
-    assert rep["held_commits_total_in_debug_log"] >= 1        # holds work again after recovery
+    assert held_after_recovery >= 1, rep
