@@ -1,0 +1,2770 @@
+{
+ "run_id": "stage4_G2_S2-S2-P4-mid-s105",
+ "stream_freshness": {
+  "complete": true,
+  "n_expected": 3360000,
+  "n_samples": 3360000,
+  "missing": 0,
+  "p95_s": 9.737331402301788,
+  "errors": [],
+  "unresolved_snapshots": {},
+  "n_snapshots": 168,
+  "observer_cpu_s": 11.480222097000038,
+  "clock": "producer UTC time.time \u2192 successful commit_attempts.responded_at"
+ },
+ "advisor_errors": [],
+ "scenario": "S2_compaction_vs_cdc_merge",
+ "variant": null,
+ "level": "mid",
+ "seed": 105,
+ "policy": "P4",
+ "git_sha": "5a79ab95743baa759a6b1455713f677e272b94af",
+ "t0": "2026-12-13T11:15:47.367791+00:00",
+ "t_end": "2026-12-13T11:48:52.247573+00:00",
+ "intents": 33,
+ "overrun_after_cooldown": [
+  "stage4_G2_S2-S2-P4-mid-s105-cdc_merge-0019",
+  "stage4_G2_S2-S2-P4-mid-s105-cdc_merge-0020",
+  "stage4_G2_S2-S2-P4-mid-s105-cdc_merge-0021",
+  "stage4_G2_S2-S2-P4-mid-s105-cdc_merge-0022"
+ ],
+ "background_horizon_s": 1680.0,
+ "streams": {
+  "kafka": [
+   {
+    "stream": "ingest",
+    "planned": 3360000,
+    "produced": 3360000,
+    "offered_sha256": "93c6cabb2a5161fce3235507a5b866e1b88e241c3e66f5430d5dc3212d1cb263",
+    "last_offered_s": 1679.9032624139995,
+    "errors": [],
+    "ok": true
+   }
+  ],
+  "flink": [
+   {
+    "final_lag": 0,
+    "job_id": "d210e0039f4ed4239cb923ae1f5fb114",
+    "checkpoints": {
+     "restored": 0,
+     "total": 172,
+     "in_progress": 0,
+     "completed": 172,
+     "failed": 0
+    }
+   }
+  ],
+  "agents": []
+ },
+ "invariants": {
+  "ledger_row_counts": {
+   "ok": true,
+   "partitions_checked": 304,
+   "mismatches": {},
+   "n_mismatches": 0,
+   "rows_by_origin": {
+    "golden": 30000000,
+    "stream": 3360000,
+    "merge": 140000
+   },
+   "journal_physical_records": 33500000,
+   "snapshot_total_records": 33500000,
+   "table_live_rows": 33500000,
+   "journal_commits": 192
+  },
+  "no_duplicate_event_ids": {
+   "ok": true,
+   "duplicates": 0,
+   "rows": 33500000
+  },
+  "committed_ops_in_lineage": {
+   "ok": true,
+   "lineage_len": 192,
+   "lineage_error": null,
+   "committed_checked": 24,
+   "missing": [],
+   "n_missing": 0
+  },
+  "aborted_ops_absent": {
+   "ok": true,
+   "failed_ops": 9,
+   "snapshots_in_lineage": [],
+   "aborted_rows_checked": 90000,
+   "aborted_rows_present": 0,
+   "lineage_error": null
+  },
+  "version_monotonic": {
+   "ok": true,
+   "rows_checked": 33500000,
+   "rows_expected_updated": 546129,
+   "mismatches": 0
+  },
+  "ok": true
+ },
+ "orphans": {
+  "orphan_files": 0,
+  "orphan_bytes": 0,
+  "old_metadata_json": 109,
+  "listed_since_start": 3047
+ },
+ "spark_app_totals": {
+  "cpu_ms": 4016056,
+  "run_ms": 6531002,
+  "stages": 564
+ },
+ "health": {
+  "samples": 72,
+  "errors": [],
+  "acquisition_interval_s": 28.0,
+  "coverage": {
+   "ok": true,
+   "samples": 72,
+   "interval_s": 30.0,
+   "jitter_budget_s": 1.0,
+   "max_gap_s": 28.441259,
+   "missed_intervals": 0,
+   "gaps_s": [
+    27.629642,
+    27.99394,
+    28.001441,
+    27.998352,
+    28.012556,
+    27.989901,
+    27.99903,
+    28.000406,
+    28.002506,
+    28.191529,
+    27.806369,
+    28.000428,
+    28.001088,
+    28.029307,
+    28.005678,
+    28.119732,
+    27.84472,
+    27.999789,
+    27.998953,
+    28.321573,
+    27.958851,
+    27.759009,
+    27.961486,
+    28.000529,
+    28.441259,
+    28.091994,
+    27.494033,
+    28.000138,
+    27.99789,
+    28.004118,
+    27.977245,
+    28.178253,
+    27.813922,
+    27.999724,
+    28.154759,
+    28.136953,
+    28.023917,
+    27.679529,
+    28.338622,
+    27.697905,
+    28.238139,
+    28.090937,
+    27.634451,
+    27.999911,
+    28.000779,
+    28.000506,
+    28.345573,
+    27.944444,
+    27.711289,
+    27.997737,
+    28.000936,
+    28.000275,
+    28.141463,
+    27.857208,
+    28.000296,
+    28.000991,
+    28.000432,
+    28.027407,
+    28.251236,
+    27.737378,
+    28.267081,
+    27.727343,
+    28.032905,
+    28.293102,
+    27.939128,
+    27.73568,
+    28.029434,
+    27.967496,
+    28.2621,
+    27.738674,
+    24.831763,
+    0.411483,
+    0.005129
+   ]
+  },
+  "max_snapshots": 75,
+  "max_metadata_bytes": 91582
+ },
+ "metadata_inventory": {
+  "complete": true,
+  "files": [
+   {
+    "location": "s3://warehouse/bench/events/metadata/00042-66505b83-41f6-4d1e-b8ec-e41c589cd4c4.metadata.json",
+    "bytes": 8819,
+    "sha256": "07df58699cac5ea4092cff146f01b976eddc81540572fbb38a054b235f52cc3b",
+    "archive": "07df58699cac5ea4092cff146f01b976eddc81540572fbb38a054b235f52cc3b.json.gz",
+    "current_snapshot_id": 6712778488404766195,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00043-f8eefc2b-8951-44e0-84d9-2619c3679b99.metadata.json",
+    "bytes": 8962,
+    "sha256": "b372fda312b801f0432fa958fa3b0aea6d298c7268d1d64b12f340e5a43c03a0",
+    "archive": "b372fda312b801f0432fa958fa3b0aea6d298c7268d1d64b12f340e5a43c03a0.json.gz",
+    "current_snapshot_id": 6712778488404766195,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00043-ff66e25f-cf79-4c9f-9aea-4b60100136ab.metadata.json",
+    "bytes": 9957,
+    "sha256": "f8c2ed6a8e1d1bde811adfc15a644d19dc158f87dc75b9924d806036d148f3e1",
+    "archive": "f8c2ed6a8e1d1bde811adfc15a644d19dc158f87dc75b9924d806036d148f3e1.json.gz",
+    "current_snapshot_id": 7485247906459989694,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00044-73c15e11-6509-4d61-b204-f024357bf1d2.metadata.json",
+    "bytes": 11095,
+    "sha256": "d0b1837a1da6b3fe5b89c4473153c7673f87abca2c67bc8d974efc0268983f05",
+    "archive": "d0b1837a1da6b3fe5b89c4473153c7673f87abca2c67bc8d974efc0268983f05.json.gz",
+    "current_snapshot_id": 1455265446684298254,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00045-a53f5aba-cbc8-4f81-bfc8-5de45b5d77b1.metadata.json",
+    "bytes": 12228,
+    "sha256": "509f138a3cbc1a73db4a2f806dbecebef5f5ffd6d0ae1d0afa8e0ffb42aa27aa",
+    "archive": "509f138a3cbc1a73db4a2f806dbecebef5f5ffd6d0ae1d0afa8e0ffb42aa27aa.json.gz",
+    "current_snapshot_id": 384477534334545983,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00046-9b188c8c-9605-4e34-96da-66d695c9177a.metadata.json",
+    "bytes": 13367,
+    "sha256": "02f50c4261616fc1055f5d70e0a53c8e0d94e1a58870a7fb90d0bfe2a5bc10ca",
+    "archive": "02f50c4261616fc1055f5d70e0a53c8e0d94e1a58870a7fb90d0bfe2a5bc10ca.json.gz",
+    "current_snapshot_id": 4227616931115552857,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00047-747fd0b4-dbbd-480e-94ce-9d9a8a575e54.metadata.json",
+    "bytes": 14505,
+    "sha256": "e415154eeec4b0eb279cff28856d2cce88b303fb3aebdca4f3dd49de9ecb760e",
+    "archive": "e415154eeec4b0eb279cff28856d2cce88b303fb3aebdca4f3dd49de9ecb760e.json.gz",
+    "current_snapshot_id": 6370933542339157188,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00048-b01843b1-72fe-44c8-ac08-d45b65627bf3.metadata.json",
+    "bytes": 15643,
+    "sha256": "fc2a2a81f498f1b771f7c929af7f59feb36dc175fbb1c20f89d21669ac36ef94",
+    "archive": "fc2a2a81f498f1b771f7c929af7f59feb36dc175fbb1c20f89d21669ac36ef94.json.gz",
+    "current_snapshot_id": 4975476137238754796,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00049-add09089-09ba-4061-800f-c6ab2bb02a26.metadata.json",
+    "bytes": 16781,
+    "sha256": "a40fd6756326cb27b827cbfcecee323f69d616ebdf6c47cd04ca4d667092b882",
+    "archive": "a40fd6756326cb27b827cbfcecee323f69d616ebdf6c47cd04ca4d667092b882.json.gz",
+    "current_snapshot_id": 4364452048452417932,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00050-1deeaa8f-b350-41f2-927d-3fee4531fd3c.metadata.json",
+    "bytes": 17919,
+    "sha256": "d468d4f659e0be44594d059b6b7838a39a37b412e8c20ca77840e9a3113f1d17",
+    "archive": "d468d4f659e0be44594d059b6b7838a39a37b412e8c20ca77840e9a3113f1d17.json.gz",
+    "current_snapshot_id": 4609950459064126604,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00051-f953f415-a0c6-4af6-8596-2893914bc1eb.metadata.json",
+    "bytes": 19058,
+    "sha256": "2e95206988bc5daff117657359d3554b0581b95dfd4e30cc601542f8afd06103",
+    "archive": "2e95206988bc5daff117657359d3554b0581b95dfd4e30cc601542f8afd06103.json.gz",
+    "current_snapshot_id": 7568044225431027412,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00052-b0e469f8-2005-4776-97d5-315a9b4746c3.metadata.json",
+    "bytes": 20197,
+    "sha256": "0f8743b0f26b4da02a7e8375e2e9b84368742b63c6c2de0a39aaa761bd6883a8",
+    "archive": "0f8743b0f26b4da02a7e8375e2e9b84368742b63c6c2de0a39aaa761bd6883a8.json.gz",
+    "current_snapshot_id": 5034510679031618656,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00053-2b2e126c-6497-46a3-bf7a-5c3a7f8eafc3.metadata.json",
+    "bytes": 21336,
+    "sha256": "70ed65f78090176d5bba16953672e62e1e3103326ea42f51b617b967253accd6",
+    "archive": "70ed65f78090176d5bba16953672e62e1e3103326ea42f51b617b967253accd6.json.gz",
+    "current_snapshot_id": 9196818785183196322,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00054-b261c352-46ac-412a-87f6-0c31af54c5a2.metadata.json",
+    "bytes": 22470,
+    "sha256": "8ecac696b3942b3cbd3669e817a4687d1c72db6d7f0ebb1e261b5301bfb973f6",
+    "archive": "8ecac696b3942b3cbd3669e817a4687d1c72db6d7f0ebb1e261b5301bfb973f6.json.gz",
+    "current_snapshot_id": 327033553985751777,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00055-23cb9fab-9d35-41c7-9f7a-0c7dcba2284e.metadata.json",
+    "bytes": 23610,
+    "sha256": "3c7869720953d5ec45252b4c5c5c7a15997b0623b6c43e772bc65c4e4800ad9a",
+    "archive": "3c7869720953d5ec45252b4c5c5c7a15997b0623b6c43e772bc65c4e4800ad9a.json.gz",
+    "current_snapshot_id": 4093195962266139410,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00056-e190e07a-a557-48e7-80c2-a330b1620d4d.metadata.json",
+    "bytes": 24744,
+    "sha256": "ddaeb1c46700b2367083f291826e1e63404743d40db7344b7f90f0688aedc85f",
+    "archive": "ddaeb1c46700b2367083f291826e1e63404743d40db7344b7f90f0688aedc85f.json.gz",
+    "current_snapshot_id": 352979087505074709,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00057-bff8fc2c-e64e-42d2-b18c-526f89e5d755.metadata.json",
+    "bytes": 25884,
+    "sha256": "403b2124577b1d245aaff40251b3523f8c71175f26371d4d1b8185e270eb179d",
+    "archive": "403b2124577b1d245aaff40251b3523f8c71175f26371d4d1b8185e270eb179d.json.gz",
+    "current_snapshot_id": 1421141944206206906,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00058-90951242-1c76-4057-ba08-f2a67295f1f2.metadata.json",
+    "bytes": 27023,
+    "sha256": "781b8a79df37968c93b176f72e9caaefd2a732df7e82d8a041a8cc2a4e956c90",
+    "archive": "781b8a79df37968c93b176f72e9caaefd2a732df7e82d8a041a8cc2a4e956c90.json.gz",
+    "current_snapshot_id": 6572846729439476523,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00059-754793db-7223-4c0f-b262-9d1932b9c383.metadata.json",
+    "bytes": 28158,
+    "sha256": "e450647820d56d230d388ebb6a5fc44fccb520e591eb838c0a423a3be6df9380",
+    "archive": "e450647820d56d230d388ebb6a5fc44fccb520e591eb838c0a423a3be6df9380.json.gz",
+    "current_snapshot_id": 436611965277901673,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00060-b1a6d56b-62d9-42ef-8969-e0f01577e1fa.metadata.json",
+    "bytes": 29299,
+    "sha256": "5b2626d43212f3e558b390a93321827739bc511446332ee1f644d85bd568efff",
+    "archive": "5b2626d43212f3e558b390a93321827739bc511446332ee1f644d85bd568efff.json.gz",
+    "current_snapshot_id": 6779403049968289358,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00061-63b1ddb6-b413-41e9-af0f-3845c1b12537.metadata.json",
+    "bytes": 30434,
+    "sha256": "f26f709cc31503f8c62a1a7b005eafbedf9971ef5712a75dc85e421352ea30ed",
+    "archive": "f26f709cc31503f8c62a1a7b005eafbedf9971ef5712a75dc85e421352ea30ed.json.gz",
+    "current_snapshot_id": 309743468507098278,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00062-aac5fdd0-2ebb-4982-8181-054e6c41cf26.metadata.json",
+    "bytes": 31575,
+    "sha256": "47ea40e73cec8b6c9bd61dfaed4e5a2a4bd85c53d0394960aeb9de273f25253f",
+    "archive": "47ea40e73cec8b6c9bd61dfaed4e5a2a4bd85c53d0394960aeb9de273f25253f.json.gz",
+    "current_snapshot_id": 3819334437866557114,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00063-8298c8d0-1556-49da-9437-fb5117e8c135.metadata.json",
+    "bytes": 32715,
+    "sha256": "2589f570d5cda45f9179786028121d720792eb7e81b6c81830c3665c2b715781",
+    "archive": "2589f570d5cda45f9179786028121d720792eb7e81b6c81830c3665c2b715781.json.gz",
+    "current_snapshot_id": 3709378181312711420,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00064-edc5596d-77ec-447e-bdb2-5301e5cdcb22.metadata.json",
+    "bytes": 33855,
+    "sha256": "7458b39adcdc5c38a44d269fd80f008d5e908642129b03707ed292241420e1f2",
+    "archive": "7458b39adcdc5c38a44d269fd80f008d5e908642129b03707ed292241420e1f2.json.gz",
+    "current_snapshot_id": 7704937060144163524,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00065-227e0fe6-00bc-4a72-ab89-fccd654215d0.metadata.json",
+    "bytes": 34990,
+    "sha256": "282961c43dec4dc2d02d4d54c1ab2230e88a9b75299eb7f3279027736f46b153",
+    "archive": "282961c43dec4dc2d02d4d54c1ab2230e88a9b75299eb7f3279027736f46b153.json.gz",
+    "current_snapshot_id": 802601987240965324,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00066-0a65805d-fa33-4bf9-aeb5-d6ad5375acdc.metadata.json",
+    "bytes": 36131,
+    "sha256": "95e9342b9acaf2e1fa8c893a949c9df80a2dbbb31cf4572b3137b79abf6551dd",
+    "archive": "95e9342b9acaf2e1fa8c893a949c9df80a2dbbb31cf4572b3137b79abf6551dd.json.gz",
+    "current_snapshot_id": 8182361477059486085,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00067-6cc34bbb-5875-4e15-bd3d-c80d20e28f3f.metadata.json",
+    "bytes": 37271,
+    "sha256": "4f88b749248acdb5333c1d1652dbf4f5766f6af4a96123be9a5513c04416fda0",
+    "archive": "4f88b749248acdb5333c1d1652dbf4f5766f6af4a96123be9a5513c04416fda0.json.gz",
+    "current_snapshot_id": 7447099592441830831,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00068-d9a90c18-e51d-4e06-ba93-e3a12db68550.metadata.json",
+    "bytes": 38411,
+    "sha256": "186cae3a36fe402ce56ac81f9aba97724cb23760fdcf9434cba3a2d251c642e1",
+    "archive": "186cae3a36fe402ce56ac81f9aba97724cb23760fdcf9434cba3a2d251c642e1.json.gz",
+    "current_snapshot_id": 1945367385037825549,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00069-f387f496-c5ff-4138-b315-942b671eb90b.metadata.json",
+    "bytes": 39551,
+    "sha256": "f24325afc72d8fa48620531bc6df30e2936ed124f0c673fd33d31d5b987a64ff",
+    "archive": "f24325afc72d8fa48620531bc6df30e2936ed124f0c673fd33d31d5b987a64ff.json.gz",
+    "current_snapshot_id": 7872956518639746720,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00070-734bbbfe-c1a8-4e73-abf2-8372c4c21983.metadata.json",
+    "bytes": 40718,
+    "sha256": "3ce4beb3e294b1baf651dbb4623aab249fdac3b8c33a557028a2d2cd79692fcd",
+    "archive": "3ce4beb3e294b1baf651dbb4623aab249fdac3b8c33a557028a2d2cd79692fcd.json.gz",
+    "current_snapshot_id": 4170050710793516947,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00071-02241d6c-eacf-4cd7-92f7-35542e3c11d7.metadata.json",
+    "bytes": 41857,
+    "sha256": "5489bb513aadef16c63d99156ecb916d7d5c78f3b1febfbfe53e0c669718120c",
+    "archive": "5489bb513aadef16c63d99156ecb916d7d5c78f3b1febfbfe53e0c669718120c.json.gz",
+    "current_snapshot_id": 6777382885508937678,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00072-ce62550d-0715-4e86-a8ca-319b8638d13c.metadata.json",
+    "bytes": 42996,
+    "sha256": "d7234bb4a2b04ec6d42cd15c0b36a454accedba9eed99a2d91eddf101fb49cba",
+    "archive": "d7234bb4a2b04ec6d42cd15c0b36a454accedba9eed99a2d91eddf101fb49cba.json.gz",
+    "current_snapshot_id": 7998448975612428409,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00073-00068adb-83b4-4634-a341-c00094b208da.metadata.json",
+    "bytes": 44135,
+    "sha256": "569c0cf6725946f79f0b81491bbaa5ba8249239a911dd12cad8177de975d2642",
+    "archive": "569c0cf6725946f79f0b81491bbaa5ba8249239a911dd12cad8177de975d2642.json.gz",
+    "current_snapshot_id": 3570811734334955865,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00074-2387c1c7-c400-409e-a073-0980a34f8643.metadata.json",
+    "bytes": 45274,
+    "sha256": "572435ba07ba09e2f0d031f9abadea0f446822949f7e0145d00216bc41e8f8bb",
+    "archive": "572435ba07ba09e2f0d031f9abadea0f446822949f7e0145d00216bc41e8f8bb.json.gz",
+    "current_snapshot_id": 7529443764785212261,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00075-b500d0cf-e5df-4543-a13a-babdbb8a8370.metadata.json",
+    "bytes": 46408,
+    "sha256": "d1051c23493e7d71535f57afeca6a0f64f1a2a9f63b706c2a44d06a1d85eadb6",
+    "archive": "d1051c23493e7d71535f57afeca6a0f64f1a2a9f63b706c2a44d06a1d85eadb6.json.gz",
+    "current_snapshot_id": 721449962451585533,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00076-999d2e1a-82f9-4c8d-8f51-4fba7ed35943.metadata.json",
+    "bytes": 47548,
+    "sha256": "9539aaf384d0c44120c1ee67512bac6f18863ca2222ce029c9c2a879879d9181",
+    "archive": "9539aaf384d0c44120c1ee67512bac6f18863ca2222ce029c9c2a879879d9181.json.gz",
+    "current_snapshot_id": 7815918599357845906,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00077-1ac39511-d2cc-4e3b-b393-61e701169f77.metadata.json",
+    "bytes": 48687,
+    "sha256": "efca3eb9a4ec23a1609a0dcdc8a6382ad841b6468a610f0182f5fee3a3b747d5",
+    "archive": "efca3eb9a4ec23a1609a0dcdc8a6382ad841b6468a610f0182f5fee3a3b747d5.json.gz",
+    "current_snapshot_id": 6581224435788768691,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00078-12ce3dcc-9149-4281-a3bd-f47749a54815.metadata.json",
+    "bytes": 49826,
+    "sha256": "72a9d5fa828c9ebe806effe29cea6d912f86cd94b6838d65487c793c4694c2fa",
+    "archive": "72a9d5fa828c9ebe806effe29cea6d912f86cd94b6838d65487c793c4694c2fa.json.gz",
+    "current_snapshot_id": 2880140621726990227,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00079-dfc4b2fa-ccf4-48d2-8fb0-d68c149906d0.metadata.json",
+    "bytes": 50965,
+    "sha256": "318e37a7b64e9c6341c5c979f91d7a9e3de054df34447a71e42d8c761d9c7361",
+    "archive": "318e37a7b64e9c6341c5c979f91d7a9e3de054df34447a71e42d8c761d9c7361.json.gz",
+    "current_snapshot_id": 4881753336234804010,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00080-8fa4a26e-65a0-4173-b8db-068213fcb7b4.metadata.json",
+    "bytes": 52104,
+    "sha256": "84add1f0a015a1293653541dcb03f83bb25e122f877ca9ad27c1b7f485d269a3",
+    "archive": "84add1f0a015a1293653541dcb03f83bb25e122f877ca9ad27c1b7f485d269a3.json.gz",
+    "current_snapshot_id": 9155595932959671776,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00081-1d72368d-bd01-4a19-ad5b-f41eae05f48d.metadata.json",
+    "bytes": 53243,
+    "sha256": "46e76bb45254de9270599418e7a8cc30686e82f673919cab39287b554fe9379e",
+    "archive": "46e76bb45254de9270599418e7a8cc30686e82f673919cab39287b554fe9379e.json.gz",
+    "current_snapshot_id": 4376429715230194050,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00082-fd47d86a-8865-42a8-bff1-8c17970ce102.metadata.json",
+    "bytes": 54377,
+    "sha256": "f9ffa9ef03b90ebe9b6cd43fcc80239a0a72e8f63d93974820980b2ca894371e",
+    "archive": "f9ffa9ef03b90ebe9b6cd43fcc80239a0a72e8f63d93974820980b2ca894371e.json.gz",
+    "current_snapshot_id": 900272280256434482,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00083-7726aa08-cc19-4ea1-9cd8-100436766468.metadata.json",
+    "bytes": 55517,
+    "sha256": "5b2be0f6adef541c09b8182600c5c275594515a5785fa6b56a645c9c8eeee4dc",
+    "archive": "5b2be0f6adef541c09b8182600c5c275594515a5785fa6b56a645c9c8eeee4dc.json.gz",
+    "current_snapshot_id": 7866309999433848482,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00084-74b36c93-d22e-473e-aef1-da15229e5106.metadata.json",
+    "bytes": 56656,
+    "sha256": "0a0c35fdb8b8ab892ab5cca50f3886fdecc3864e842e6ea19651bbced44c3f31",
+    "archive": "0a0c35fdb8b8ab892ab5cca50f3886fdecc3864e842e6ea19651bbced44c3f31.json.gz",
+    "current_snapshot_id": 2964126046176137741,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00085-bc6308df-1bf9-418d-85ca-b2780e0bf1e4.metadata.json",
+    "bytes": 57795,
+    "sha256": "53feb6474d6caca1a6bd2620938228df75ff08880035dc6f6eeb7ecae99a5a4a",
+    "archive": "53feb6474d6caca1a6bd2620938228df75ff08880035dc6f6eeb7ecae99a5a4a.json.gz",
+    "current_snapshot_id": 8704945587185910059,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00086-9476ee20-4638-4a57-b971-9ae995343e63.metadata.json",
+    "bytes": 58962,
+    "sha256": "338213d309ceb58c47d2363a7966696b317d1fb6b6eb486e7c440adec85662d0",
+    "archive": "338213d309ceb58c47d2363a7966696b317d1fb6b6eb486e7c440adec85662d0.json.gz",
+    "current_snapshot_id": 9199884507866740337,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00087-eb36e590-8741-4f2f-b6e2-8f57b407d13a.metadata.json",
+    "bytes": 60101,
+    "sha256": "a5dacef32882d9fa83a529d2880cecef1e74cafcb0dece7edfece7899b1beea5",
+    "archive": "a5dacef32882d9fa83a529d2880cecef1e74cafcb0dece7edfece7899b1beea5.json.gz",
+    "current_snapshot_id": 8226095607510647998,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00088-e6554996-5fea-4a0e-89f6-936ce9264373.metadata.json",
+    "bytes": 61240,
+    "sha256": "2a75ce7829dc6894ceda2e11c0d334f196dfbf5b37d0f7ccd40736bf11156834",
+    "archive": "2a75ce7829dc6894ceda2e11c0d334f196dfbf5b37d0f7ccd40736bf11156834.json.gz",
+    "current_snapshot_id": 5926180928483455539,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00089-968d71f1-04be-4cc1-8b79-a6f5390ba574.metadata.json",
+    "bytes": 62379,
+    "sha256": "a5d591ad16c90be2bc8a06e84d3e2bb021108177d78e187e8c3daf9f44a69dc3",
+    "archive": "a5d591ad16c90be2bc8a06e84d3e2bb021108177d78e187e8c3daf9f44a69dc3.json.gz",
+    "current_snapshot_id": 7234513667898555584,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00090-cccdb8c5-27c3-4c46-8914-003d8c18b375.metadata.json",
+    "bytes": 63513,
+    "sha256": "15694085bdfcc3fc2e4e903435763ded4f17ba96c7594531468e16e3a46b39c4",
+    "archive": "15694085bdfcc3fc2e4e903435763ded4f17ba96c7594531468e16e3a46b39c4.json.gz",
+    "current_snapshot_id": 685819473432007689,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00091-01be1e26-d468-49d6-8a3e-84d5fb0f40b6.metadata.json",
+    "bytes": 64648,
+    "sha256": "4a7f13ca252e2d89c8f349924d767a959a845f0a1d120ffbe052c23f31dbef9f",
+    "archive": "4a7f13ca252e2d89c8f349924d767a959a845f0a1d120ffbe052c23f31dbef9f.json.gz",
+    "current_snapshot_id": 186597305799833820,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00092-0f095012-689b-44d8-a1b0-13a76c9538f3.metadata.json",
+    "bytes": 65788,
+    "sha256": "25e3188a44ae327cfad68f84b11388e44978d824b187254fac60fd4e2dcffd7f",
+    "archive": "25e3188a44ae327cfad68f84b11388e44978d824b187254fac60fd4e2dcffd7f.json.gz",
+    "current_snapshot_id": 6784835481365594852,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00093-e73532a9-c9a4-4ac6-9914-ea984268d61f.metadata.json",
+    "bytes": 66927,
+    "sha256": "ec0bb88cc750327df2bbb160def151b990924dc5ba8cc7a9cd269188a72a196b",
+    "archive": "ec0bb88cc750327df2bbb160def151b990924dc5ba8cc7a9cd269188a72a196b.json.gz",
+    "current_snapshot_id": 3943664605545349725,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00094-8f04f736-29a8-4ca1-8c62-b343b81e7800.metadata.json",
+    "bytes": 68066,
+    "sha256": "10e22de623e5ee96fede0e327f2f64cb0045d03409f496389f10c481ed2276f7",
+    "archive": "10e22de623e5ee96fede0e327f2f64cb0045d03409f496389f10c481ed2276f7.json.gz",
+    "current_snapshot_id": 5598827411325398265,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00095-a7fd7c0f-b0f3-47e9-bf0c-a4a45c13982d.metadata.json",
+    "bytes": 69205,
+    "sha256": "4d975d1d2ec0784b6f2a28da642fcf286ff1a00b8d34161e8117db3e8878aca3",
+    "archive": "4d975d1d2ec0784b6f2a28da642fcf286ff1a00b8d34161e8117db3e8878aca3.json.gz",
+    "current_snapshot_id": 3083999978697511567,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00096-5b035ca5-097b-4295-814e-16adfa55e103.metadata.json",
+    "bytes": 70344,
+    "sha256": "064d7d731166d2842cab5634aff0e181292c2cb81c1f8073af7055788c1ca3a7",
+    "archive": "064d7d731166d2842cab5634aff0e181292c2cb81c1f8073af7055788c1ca3a7.json.gz",
+    "current_snapshot_id": 6081557765023392429,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00097-50916554-ba76-4f84-88b0-a3f5e746e8e7.metadata.json",
+    "bytes": 71483,
+    "sha256": "e2eaff29c8ab69df69f98aa21ca9ae04e9b6c43d70d8634556d66aeea64e267d",
+    "archive": "e2eaff29c8ab69df69f98aa21ca9ae04e9b6c43d70d8634556d66aeea64e267d.json.gz",
+    "current_snapshot_id": 5037661254040351069,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00098-7df0d7d3-ecee-4f3d-9f23-cfdf38649e78.metadata.json",
+    "bytes": 72622,
+    "sha256": "bb68184dfc9587d54fd04f3e96a654bc78c9aab44f699b163103df078ed04f74",
+    "archive": "bb68184dfc9587d54fd04f3e96a654bc78c9aab44f699b163103df078ed04f74.json.gz",
+    "current_snapshot_id": 4238279343666506483,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00099-439145b4-217f-4c1e-a8f9-d7ded55a5ded.metadata.json",
+    "bytes": 73829,
+    "sha256": "7cc5f1ee84591e036dda633b4fd19d0357f2d1c2f4e6336ad53edf5d318354bc",
+    "archive": "7cc5f1ee84591e036dda633b4fd19d0357f2d1c2f4e6336ad53edf5d318354bc.json.gz",
+    "current_snapshot_id": 2863740715315208548,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00100-de8a84eb-0c65-4302-bd94-0ca1efe93de4.metadata.json",
+    "bytes": 74963,
+    "sha256": "294604a72f573aafd483111b11a0a88d37d7289af2553ee615e7bf14319c7729",
+    "archive": "294604a72f573aafd483111b11a0a88d37d7289af2553ee615e7bf14319c7729.json.gz",
+    "current_snapshot_id": 666190355943957747,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00101-7a013594-30e3-41e6-9737-0f3e0594e844.metadata.json",
+    "bytes": 75960,
+    "sha256": "efb8da07ee57f718f06bb539e95049bf221e59c3cd01af46a6b57d746b6cda52",
+    "archive": "efb8da07ee57f718f06bb539e95049bf221e59c3cd01af46a6b57d746b6cda52.json.gz",
+    "current_snapshot_id": 9080374267702241241,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00102-6bc17b0e-9bb8-4705-a7a3-40a5fe7866fe.metadata.json",
+    "bytes": 76958,
+    "sha256": "b0446011dabc684f63dbb83b783fa6096bad68dabb7879c82427172b7f687731",
+    "archive": "b0446011dabc684f63dbb83b783fa6096bad68dabb7879c82427172b7f687731.json.gz",
+    "current_snapshot_id": 2374906488335742235,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00103-f46b51b5-7864-4474-83b1-97808fd6696d.metadata.json",
+    "bytes": 77984,
+    "sha256": "a75162d453dfa9b50319ce30bfde4749b014c623b78603f631afb6956914b37c",
+    "archive": "a75162d453dfa9b50319ce30bfde4749b014c623b78603f631afb6956914b37c.json.gz",
+    "current_snapshot_id": 4305141052726393407,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00104-4d493a96-b762-4bd9-81cb-d5a0022c6a62.metadata.json",
+    "bytes": 78981,
+    "sha256": "ad308b60c70c5fb9ca6dbb644b865fd5c88fbcb437f0aee3264b4e900f94a11c",
+    "archive": "ad308b60c70c5fb9ca6dbb644b865fd5c88fbcb437f0aee3264b4e900f94a11c.json.gz",
+    "current_snapshot_id": 6279571178508687997,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00105-8f520553-d27e-4996-8a6b-0af01ccd42f2.metadata.json",
+    "bytes": 79978,
+    "sha256": "d5e7ce2f16a5dd6b823fd9ed46c6109e8bf7754fe6dc1bde60cb475ed25b9c2f",
+    "archive": "d5e7ce2f16a5dd6b823fd9ed46c6109e8bf7754fe6dc1bde60cb475ed25b9c2f.json.gz",
+    "current_snapshot_id": 2761547138242513306,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00106-42206569-b312-41f4-8c0d-3b2e44143841.metadata.json",
+    "bytes": 74942,
+    "sha256": "3af7661aac9abe4a641af209bd9d9d6230309ab77f5112ea97dff9675a1b5efc",
+    "archive": "3af7661aac9abe4a641af209bd9d9d6230309ab77f5112ea97dff9675a1b5efc.json.gz",
+    "current_snapshot_id": 2761547138242513306,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00107-a5391a26-e902-4365-8f29-1710f2aab77e.metadata.json",
+    "bytes": 75939,
+    "sha256": "f0ea721c91cf2c7dade8516adfe4fc15749d6ccb4805fe2dcf352eaa49d9b7cc",
+    "archive": "f0ea721c91cf2c7dade8516adfe4fc15749d6ccb4805fe2dcf352eaa49d9b7cc.json.gz",
+    "current_snapshot_id": 3785006604366425695,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00108-7acd4d40-e52b-4a03-8cf4-792965972c8f.metadata.json",
+    "bytes": 76936,
+    "sha256": "1a4d1ad471013ef5ee70a16a46a9869820d8278626bdce2b0b557fba853e74c8",
+    "archive": "1a4d1ad471013ef5ee70a16a46a9869820d8278626bdce2b0b557fba853e74c8.json.gz",
+    "current_snapshot_id": 7646516632797627225,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00109-c8464fda-94d3-49d1-80bf-b29bca740ece.metadata.json",
+    "bytes": 77933,
+    "sha256": "50bbb49ac420ff5e914c2ec225a698055682992744463d520d08cc4053398a21",
+    "archive": "50bbb49ac420ff5e914c2ec225a698055682992744463d520d08cc4053398a21.json.gz",
+    "current_snapshot_id": 8099376338678485773,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00110-6487554b-eebd-4a45-b588-10f2dfa209e7.metadata.json",
+    "bytes": 78930,
+    "sha256": "182fb0dcef8cf2444c0f30daebffa176cfb59c95d55dce6bb96067d4b22b5564",
+    "archive": "182fb0dcef8cf2444c0f30daebffa176cfb59c95d55dce6bb96067d4b22b5564.json.gz",
+    "current_snapshot_id": 5069796676874460170,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00111-0448feb2-0a52-43e1-9682-644df28f668b.metadata.json",
+    "bytes": 79927,
+    "sha256": "7efdcec0e6d6adeaa3e26abdaaa6b3f8ba6f79387d4a6feea730adfd4605ae81",
+    "archive": "7efdcec0e6d6adeaa3e26abdaaa6b3f8ba6f79387d4a6feea730adfd4605ae81.json.gz",
+    "current_snapshot_id": 4985470552266172841,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00112-8d6928a7-d5de-4e54-b832-69c4cb7e58e6.metadata.json",
+    "bytes": 80924,
+    "sha256": "6a194fbdc80312abe35e43c75993062266b56c44793540db5c800f66ed2cd115",
+    "archive": "6a194fbdc80312abe35e43c75993062266b56c44793540db5c800f66ed2cd115.json.gz",
+    "current_snapshot_id": 5706146630860228110,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00113-9f0313c6-31d8-4f99-9dd3-843437550930.metadata.json",
+    "bytes": 74951,
+    "sha256": "ed376a878e17a98b612d82ed39ce7fd2af71dcd9daca2d4cfcbcbf7b90bc9080",
+    "archive": "ed376a878e17a98b612d82ed39ce7fd2af71dcd9daca2d4cfcbcbf7b90bc9080.json.gz",
+    "current_snapshot_id": 5706146630860228110,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00114-f7f89515-14b2-48cf-8f28-3da6d81bba24.metadata.json",
+    "bytes": 75948,
+    "sha256": "6595eb71d533cb8bfd0b7582a41f779e070f90909f9d2588a3f37c0e9a42e760",
+    "archive": "6595eb71d533cb8bfd0b7582a41f779e070f90909f9d2588a3f37c0e9a42e760.json.gz",
+    "current_snapshot_id": 5156900243851251253,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00115-64088cf9-d9d2-47e2-ba0a-473e9da746c1.metadata.json",
+    "bytes": 76945,
+    "sha256": "062f5ddc872e05fa288259c6d72e5535293c36775539e5e20d4f06aa193b5b9c",
+    "archive": "062f5ddc872e05fa288259c6d72e5535293c36775539e5e20d4f06aa193b5b9c.json.gz",
+    "current_snapshot_id": 4349763771825546681,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00116-b8b397f5-4d8d-43f7-b893-a275cd9a40f9.metadata.json",
+    "bytes": 77942,
+    "sha256": "a1b97fcd7987050e627c1fa1984e388e10badfb4e62c0105e4d7c29a67802a9e",
+    "archive": "a1b97fcd7987050e627c1fa1984e388e10badfb4e62c0105e4d7c29a67802a9e.json.gz",
+    "current_snapshot_id": 6390661811495401887,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00117-90a8c5e1-dc22-49d9-aade-c6f48c254634.metadata.json",
+    "bytes": 78939,
+    "sha256": "ff9a6c1f0abdcb4ed99ea2336aadd85eed76e9f4317982fc5594a8337aa18e86",
+    "archive": "ff9a6c1f0abdcb4ed99ea2336aadd85eed76e9f4317982fc5594a8337aa18e86.json.gz",
+    "current_snapshot_id": 7222897061818028696,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00118-9b68b880-99bc-4c6c-b30e-fe73284694bd.metadata.json",
+    "bytes": 80005,
+    "sha256": "2e2b741c5180dc81bee59d5fe2d94919881d94b06bf3820d1ea5cd2e8ddc23b1",
+    "archive": "2e2b741c5180dc81bee59d5fe2d94919881d94b06bf3820d1ea5cd2e8ddc23b1.json.gz",
+    "current_snapshot_id": 7248901652188640192,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00119-c206428e-c2bd-4964-8a1e-388985c0b7ba.metadata.json",
+    "bytes": 81002,
+    "sha256": "c2e286bf6ab93ead6d8a8aa1eccb669961d539a101e57bb0103a67112e9e5fa8",
+    "archive": "c2e286bf6ab93ead6d8a8aa1eccb669961d539a101e57bb0103a67112e9e5fa8.json.gz",
+    "current_snapshot_id": 5352234578002114198,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00120-2f6e385a-2375-4ffe-9714-58e39bf2406b.metadata.json",
+    "bytes": 81999,
+    "sha256": "18472f1ecc6a2ed72f021ea792abe85f65bf91ab3a7d22af351d54aa1f5f2fa7",
+    "archive": "18472f1ecc6a2ed72f021ea792abe85f65bf91ab3a7d22af351d54aa1f5f2fa7.json.gz",
+    "current_snapshot_id": 1432565853270624706,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00121-796b5179-55bf-46e9-abc2-667c8b9da069.metadata.json",
+    "bytes": 76033,
+    "sha256": "d0edc8fb518ceac1a06e0d01ac603e00f55e7970ec48b3ad587da7f7e40c2526",
+    "archive": "d0edc8fb518ceac1a06e0d01ac603e00f55e7970ec48b3ad587da7f7e40c2526.json.gz",
+    "current_snapshot_id": 1432565853270624706,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00122-cfc790f5-bf88-4ca6-805a-d966bffccc64.metadata.json",
+    "bytes": 77030,
+    "sha256": "857f03b3251725ddcb449b705e56f06eed0e4f1de829e7f9163879b60241962f",
+    "archive": "857f03b3251725ddcb449b705e56f06eed0e4f1de829e7f9163879b60241962f.json.gz",
+    "current_snapshot_id": 2303159695148842533,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00123-98d0871d-cb57-4b46-a7ec-a65d056a2d10.metadata.json",
+    "bytes": 78055,
+    "sha256": "33af53e915b9204f4acdf6a87e9a19c1ed8e176c0d8699c94d709647d4fa50ff",
+    "archive": "33af53e915b9204f4acdf6a87e9a19c1ed8e176c0d8699c94d709647d4fa50ff.json.gz",
+    "current_snapshot_id": 8054944995605812834,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00124-549f69c8-79c5-41f6-9acd-56d7b30d96fb.metadata.json",
+    "bytes": 79117,
+    "sha256": "8d8e5cfec8e8b64bc24852e47825bd996c2a97754bb0bad4928a76fc3bde3cbd",
+    "archive": "8d8e5cfec8e8b64bc24852e47825bd996c2a97754bb0bad4928a76fc3bde3cbd.json.gz",
+    "current_snapshot_id": 1349307849991519787,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00125-3a6c588e-fa4e-4a44-ba81-bd53dafbec91.metadata.json",
+    "bytes": 80114,
+    "sha256": "e755dd7e6e5a785f583b2776a39cf99ba5ea670dc5aefeb9619bf0c5fc83ba6b",
+    "archive": "e755dd7e6e5a785f583b2776a39cf99ba5ea670dc5aefeb9619bf0c5fc83ba6b.json.gz",
+    "current_snapshot_id": 8648169877969238327,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00126-f1351a22-0fc5-4adf-8b9f-2c7286dabc55.metadata.json",
+    "bytes": 81111,
+    "sha256": "8c0783547bfa134519dfacf77529b4134c31ca7549ca78d367b589498086a08e",
+    "archive": "8c0783547bfa134519dfacf77529b4134c31ca7549ca78d367b589498086a08e.json.gz",
+    "current_snapshot_id": 3120504922824163281,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00127-756325b8-5729-482b-a49f-88d52e670402.metadata.json",
+    "bytes": 82108,
+    "sha256": "f992b0f8dd998c856d5dfb66a496cc55f9bb7fc7befb69f75072bb4e0e1807e8",
+    "archive": "f992b0f8dd998c856d5dfb66a496cc55f9bb7fc7befb69f75072bb4e0e1807e8.json.gz",
+    "current_snapshot_id": 2424234724187398084,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00128-27251bbc-c8ff-49f8-80bb-492709bcbad8.metadata.json",
+    "bytes": 83105,
+    "sha256": "6332b7de18664174de987c5366e60a1deeb6a9e5bcc8bb4a0d6c4c631dd28f78",
+    "archive": "6332b7de18664174de987c5366e60a1deeb6a9e5bcc8bb4a0d6c4c631dd28f78.json.gz",
+    "current_snapshot_id": 8630452201730126261,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00129-7e856e9d-57be-48f5-8dea-16b1d2980819.metadata.json",
+    "bytes": 84102,
+    "sha256": "e991f1635f98c4625e59cdbb7953e38f353bc206886151c8f7a7dca6a470b95f",
+    "archive": "e991f1635f98c4625e59cdbb7953e38f353bc206886151c8f7a7dca6a470b95f.json.gz",
+    "current_snapshot_id": 4594936030067191020,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00130-44c960f0-e6da-4e5b-989f-8d7e37d60134.metadata.json",
+    "bytes": 78128,
+    "sha256": "1ef3b0e59c2e28031af70a0587aa8f2cf135887bb0cfaa40713bb29e954b2d07",
+    "archive": "1ef3b0e59c2e28031af70a0587aa8f2cf135887bb0cfaa40713bb29e954b2d07.json.gz",
+    "current_snapshot_id": 4594936030067191020,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00131-7e5f9503-210c-43a4-9d14-19c77fde009d.metadata.json",
+    "bytes": 79125,
+    "sha256": "6a6c8c0dc66bbab7b89c83013bb467fd1929cedb7b28acc9ab6529aa126525ce",
+    "archive": "6a6c8c0dc66bbab7b89c83013bb467fd1929cedb7b28acc9ab6529aa126525ce.json.gz",
+    "current_snapshot_id": 3768949802465007973,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00132-cda867b7-0bc1-423d-a64e-a336eca07201.metadata.json",
+    "bytes": 80122,
+    "sha256": "1e4811e18cd1a20b5e5a8f73a0251b1c900c9d19f641ccd7e06dd11e0ac4e317",
+    "archive": "1e4811e18cd1a20b5e5a8f73a0251b1c900c9d19f641ccd7e06dd11e0ac4e317.json.gz",
+    "current_snapshot_id": 6501413816967391573,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00133-5a1d06e8-e8f3-4721-b49e-e90e206df100.metadata.json",
+    "bytes": 81119,
+    "sha256": "fe0128e75e7a48dbe1ab7a77d20e44cc4b3725a5331a4b146efaf97a5bdbb01c",
+    "archive": "fe0128e75e7a48dbe1ab7a77d20e44cc4b3725a5331a4b146efaf97a5bdbb01c.json.gz",
+    "current_snapshot_id": 1244807428584478639,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00134-accfde9b-9f52-4c20-a31c-3d0abe7f4573.metadata.json",
+    "bytes": 82116,
+    "sha256": "1205746e75857908fa846491740e011253eaa4a07c2139cf859591cf58fef3b7",
+    "archive": "1205746e75857908fa846491740e011253eaa4a07c2139cf859591cf58fef3b7.json.gz",
+    "current_snapshot_id": 9139565661058823615,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00135-1a639346-b1ae-46c1-82c1-31310ac7d4ed.metadata.json",
+    "bytes": 83113,
+    "sha256": "146bd4f8973735f8c8952606a9181f9409ddc7833d7379100b0d256846792a58",
+    "archive": "146bd4f8973735f8c8952606a9181f9409ddc7833d7379100b0d256846792a58.json.gz",
+    "current_snapshot_id": 6144173050977213448,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00136-e2a3cf9a-1a2b-4cd8-bf7b-f0b9b65687ed.metadata.json",
+    "bytes": 84110,
+    "sha256": "6f4483a30ec14c58dfdaa8ae8fd959f4256eb11fa17c683b2bbb1a3048da29ac",
+    "archive": "6f4483a30ec14c58dfdaa8ae8fd959f4256eb11fa17c683b2bbb1a3048da29ac.json.gz",
+    "current_snapshot_id": 1702970919552322900,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00137-b1f58e3c-d6c3-445e-8057-cee72d7ae29e.metadata.json",
+    "bytes": 77107,
+    "sha256": "deaaa1c7295ac51b78391b49f48f4c5deeb917531e79dc5628d54a75efc95ac1",
+    "archive": "deaaa1c7295ac51b78391b49f48f4c5deeb917531e79dc5628d54a75efc95ac1.json.gz",
+    "current_snapshot_id": 1702970919552322900,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00138-cb8ba37a-775e-4052-9274-d2e54add2263.metadata.json",
+    "bytes": 78104,
+    "sha256": "bc3a91609e3c0803c70655ad54b86d02ab08b4ba088b2eb521b8b2b584de04df",
+    "archive": "bc3a91609e3c0803c70655ad54b86d02ab08b4ba088b2eb521b8b2b584de04df.json.gz",
+    "current_snapshot_id": 7799689474324648976,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00139-60189c2b-539b-45df-8377-bbd722461e5d.metadata.json",
+    "bytes": 79101,
+    "sha256": "7981a58989de0289524b864e10bb4ee4279be119201ded6292ec88d40235832e",
+    "archive": "7981a58989de0289524b864e10bb4ee4279be119201ded6292ec88d40235832e.json.gz",
+    "current_snapshot_id": 5855027875352643550,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00140-a21d49c2-f017-4dec-9c5f-810cf3cc092a.metadata.json",
+    "bytes": 80098,
+    "sha256": "5f6e80069733f6f853c3a6ddfe23b01fc889a52bccec07a647aec60663ca48e6",
+    "archive": "5f6e80069733f6f853c3a6ddfe23b01fc889a52bccec07a647aec60663ca48e6.json.gz",
+    "current_snapshot_id": 7746108369399638327,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00141-69c75f86-fba2-42b0-beac-d8fe60729df6.metadata.json",
+    "bytes": 81124,
+    "sha256": "550538a77f01bb7c78ef83eb9dff3e25107ebbe6f09980db212a42b18fedf57b",
+    "archive": "550538a77f01bb7c78ef83eb9dff3e25107ebbe6f09980db212a42b18fedf57b.json.gz",
+    "current_snapshot_id": 7982901816992719975,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00142-008bd805-6f5a-4cdb-a9d1-6d8d017e96d8.metadata.json",
+    "bytes": 82121,
+    "sha256": "6e14459b2b79c50896848604db1571fe8edc45ff250a2776a8bdba57b21c1555",
+    "archive": "6e14459b2b79c50896848604db1571fe8edc45ff250a2776a8bdba57b21c1555.json.gz",
+    "current_snapshot_id": 8684720506324071282,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00143-cbe13c0b-9923-4444-a48e-5de46717a09a.metadata.json",
+    "bytes": 83118,
+    "sha256": "e974dea0fe6de45020c2f4db2e8dc6ee96abdbb466069a3c563dc21284ff6dee",
+    "archive": "e974dea0fe6de45020c2f4db2e8dc6ee96abdbb466069a3c563dc21284ff6dee.json.gz",
+    "current_snapshot_id": 4824800682790800391,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00144-f313b24e-8cc9-4d3f-ab0a-3b17a7171294.metadata.json",
+    "bytes": 84115,
+    "sha256": "9bcdc24f4335f55396222d9a08d98a993033409e5a2a64fdd7a95683620cf1ab",
+    "archive": "9bcdc24f4335f55396222d9a08d98a993033409e5a2a64fdd7a95683620cf1ab.json.gz",
+    "current_snapshot_id": 3809742259178000483,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00145-18ddf688-55e2-4926-b9ed-11c3779fdee8.metadata.json",
+    "bytes": 78143,
+    "sha256": "64b09ed8ea763d6ba8e2202d4ec27fbd27a87fe2d731fa568710603deaa53211",
+    "archive": "64b09ed8ea763d6ba8e2202d4ec27fbd27a87fe2d731fa568710603deaa53211.json.gz",
+    "current_snapshot_id": 3809742259178000483,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00146-0ef48264-1e67-45cc-9c64-f34bea238692.metadata.json",
+    "bytes": 79140,
+    "sha256": "cfd7c1dc18f2527dc0e0464ed31bac1b2b018b0e5dd01d7cf5477cbd2e0754d7",
+    "archive": "cfd7c1dc18f2527dc0e0464ed31bac1b2b018b0e5dd01d7cf5477cbd2e0754d7.json.gz",
+    "current_snapshot_id": 6511655181064189537,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00147-416cdecd-7127-41d6-ac40-301b5ea8fd1b.metadata.json",
+    "bytes": 80137,
+    "sha256": "2e817d66b52456e0ab85219115212425b0a3561e7b2755379761ca6bfdad9f85",
+    "archive": "2e817d66b52456e0ab85219115212425b0a3561e7b2755379761ca6bfdad9f85.json.gz",
+    "current_snapshot_id": 6142823278474889841,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00148-35add3c1-9164-468e-b3af-eb92f4b08561.metadata.json",
+    "bytes": 81134,
+    "sha256": "e8853909f8bbc2e69564d7f8dbd546e347dec23d28bbbb2fb1ffa2c06986b5d2",
+    "archive": "e8853909f8bbc2e69564d7f8dbd546e347dec23d28bbbb2fb1ffa2c06986b5d2.json.gz",
+    "current_snapshot_id": 8981191883646471254,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00149-c1ace5df-4d06-4ab1-84e5-8cd9c1d7847d.metadata.json",
+    "bytes": 82131,
+    "sha256": "58d8fba56d9ba60c331e3687c651ad058f28a709db073611fc61c3715232d5e9",
+    "archive": "58d8fba56d9ba60c331e3687c651ad058f28a709db073611fc61c3715232d5e9.json.gz",
+    "current_snapshot_id": 6661168004066483486,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00150-8e4ff7a6-cf36-411e-a19c-921ac6652681.metadata.json",
+    "bytes": 83128,
+    "sha256": "10ad5750d4855c29e9c2ade74bb51e29aea25cfc2e1b0d7338a351c4bfe8c5ea",
+    "archive": "10ad5750d4855c29e9c2ade74bb51e29aea25cfc2e1b0d7338a351c4bfe8c5ea.json.gz",
+    "current_snapshot_id": 5634533005294683807,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00151-6cca98d5-a047-4b93-933d-d63fcee2134c.metadata.json",
+    "bytes": 84125,
+    "sha256": "d8aa04c54fde831f3190a16f5344c1eb0f3afd2b72bc49f52457802ea180b1bc",
+    "archive": "d8aa04c54fde831f3190a16f5344c1eb0f3afd2b72bc49f52457802ea180b1bc.json.gz",
+    "current_snapshot_id": 8039958279886547043,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00152-467099b2-3cf1-402d-9e1d-b27d8b19d2c5.metadata.json",
+    "bytes": 78153,
+    "sha256": "e6e50f9d25da86bb19554358b67279e7aa1d5adbf61398aa09181b02c366cd14",
+    "archive": "e6e50f9d25da86bb19554358b67279e7aa1d5adbf61398aa09181b02c366cd14.json.gz",
+    "current_snapshot_id": 8039958279886547043,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00153-c9a67b64-3a6b-4b92-a76c-bba00d94b118.metadata.json",
+    "bytes": 79150,
+    "sha256": "84157aa7bb8533b43d3617ccc1022f105a8bfe54610c849a9c664407468a9378",
+    "archive": "84157aa7bb8533b43d3617ccc1022f105a8bfe54610c849a9c664407468a9378.json.gz",
+    "current_snapshot_id": 7102982940819112416,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00154-6af46f5c-1d66-469b-8d97-730446358008.metadata.json",
+    "bytes": 80147,
+    "sha256": "e38e36cb5be5f9cea40d00d4bd8dbb095d3764ffc3cfb5fcbf68649d8d8fd400",
+    "archive": "e38e36cb5be5f9cea40d00d4bd8dbb095d3764ffc3cfb5fcbf68649d8d8fd400.json.gz",
+    "current_snapshot_id": 1969871802521030540,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00155-f019e658-2002-44e4-b7cf-c35bd521c146.metadata.json",
+    "bytes": 81143,
+    "sha256": "ae8d2c61c62e2599742a5357bf7446a576012f53051400e9d1374815153510b8",
+    "archive": "ae8d2c61c62e2599742a5357bf7446a576012f53051400e9d1374815153510b8.json.gz",
+    "current_snapshot_id": 2681859049009980427,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00156-240b8e6b-b5f8-4da3-b6b8-484e73db940d.metadata.json",
+    "bytes": 82140,
+    "sha256": "f5da2ec79ea9ed0be1a0ab602db6504e61715fbf6f9b9a901bb15558eacd065e",
+    "archive": "f5da2ec79ea9ed0be1a0ab602db6504e61715fbf6f9b9a901bb15558eacd065e.json.gz",
+    "current_snapshot_id": 1437544470004532591,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00157-c99e3c3a-2cf8-4388-b0fd-44bd431101d0.metadata.json",
+    "bytes": 83190,
+    "sha256": "bffef8067a79e3b92323d3c5f3f8a02dc9741c692653ed9ce326dfffdfbec67a",
+    "archive": "bffef8067a79e3b92323d3c5f3f8a02dc9741c692653ed9ce326dfffdfbec67a.json.gz",
+    "current_snapshot_id": 28337759033932228,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00158-a1a80420-c364-4c0e-9225-68268481ec5f.metadata.json",
+    "bytes": 84189,
+    "sha256": "6d25a5bfa4848711aabc6d85bdf3a7cb210353185d736585179e2ce0b0f7c662",
+    "archive": "6d25a5bfa4848711aabc6d85bdf3a7cb210353185d736585179e2ce0b0f7c662.json.gz",
+    "current_snapshot_id": 4667959250719797616,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00159-60accbbd-3a28-4796-8ca8-8955269dade4.metadata.json",
+    "bytes": 85186,
+    "sha256": "1ee5d8cb7381d96778597b670fa0d6783bf6e0c4b8229895bc92060c80132d3c",
+    "archive": "1ee5d8cb7381d96778597b670fa0d6783bf6e0c4b8229895bc92060c80132d3c.json.gz",
+    "current_snapshot_id": 1533799922222351903,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00160-ed4a6e74-9f10-4ee9-9405-bc7503c5634b.metadata.json",
+    "bytes": 78193,
+    "sha256": "d061a0eec0f4bc211ff3a949a348ac81aa54aa9f6e4bc7c8c484d07884adf98d",
+    "archive": "d061a0eec0f4bc211ff3a949a348ac81aa54aa9f6e4bc7c8c484d07884adf98d.json.gz",
+    "current_snapshot_id": 1533799922222351903,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00161-0318231c-0d23-48ad-83e0-fc02987b95a3.metadata.json",
+    "bytes": 79190,
+    "sha256": "ef3c34a746597e58d43f1713fcb37ce3f0daf554d47593ab0436407252a81ecf",
+    "archive": "ef3c34a746597e58d43f1713fcb37ce3f0daf554d47593ab0436407252a81ecf.json.gz",
+    "current_snapshot_id": 6912536498855243664,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00162-b2bb66ab-2955-4c79-b093-a33e208a180a.metadata.json",
+    "bytes": 80213,
+    "sha256": "13837735234a2737d37975a6fd73d713c8d8886d8fd589c32b9b0161571b1e0b",
+    "archive": "13837735234a2737d37975a6fd73d713c8d8886d8fd589c32b9b0161571b1e0b.json.gz",
+    "current_snapshot_id": 1228670216939998581,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00163-5670bd05-4f13-4d8e-a97c-e0a5fc97015d.metadata.json",
+    "bytes": 81210,
+    "sha256": "acad2001e72d1cb88ab5ded0a9e720f5c7431a72ecb8d307f9461a1c76e9ce97",
+    "archive": "acad2001e72d1cb88ab5ded0a9e720f5c7431a72ecb8d307f9461a1c76e9ce97.json.gz",
+    "current_snapshot_id": 8475427319860358246,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00164-a9d4bcb5-0466-4570-b5d2-58253918f971.metadata.json",
+    "bytes": 82207,
+    "sha256": "9480c51cbd0d4c2ff79b1d99f1fd7bf089eabd4289227d2f2f911329b1cfbb0d",
+    "archive": "9480c51cbd0d4c2ff79b1d99f1fd7bf089eabd4289227d2f2f911329b1cfbb0d.json.gz",
+    "current_snapshot_id": 5650420009291661687,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00165-e87021f0-8618-4f9f-800e-d772c2a454f4.metadata.json",
+    "bytes": 83205,
+    "sha256": "a57e88f6751d263a6adbbd6c4c57c733458fafbc99d2fa995eeb8d62e872db3a",
+    "archive": "a57e88f6751d263a6adbbd6c4c57c733458fafbc99d2fa995eeb8d62e872db3a.json.gz",
+    "current_snapshot_id": 6311682791321173969,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00166-84a0cc27-8704-40dc-9ca0-3a20b851884f.metadata.json",
+    "bytes": 84203,
+    "sha256": "46b1a0d87f6a2e012e6e90349e5d6c4c431850e630116fdb20c8b0371302c048",
+    "archive": "46b1a0d87f6a2e012e6e90349e5d6c4c431850e630116fdb20c8b0371302c048.json.gz",
+    "current_snapshot_id": 8303069220502820802,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00167-45a769da-5c30-4b6e-ad66-a3e6e8c3b203.metadata.json",
+    "bytes": 85269,
+    "sha256": "908d44db7d19a02bfdd9f6b7b7dfcc4b1bcaea1e976fb25f036485019cc7c528",
+    "archive": "908d44db7d19a02bfdd9f6b7b7dfcc4b1bcaea1e976fb25f036485019cc7c528.json.gz",
+    "current_snapshot_id": 2075575164906502286,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00168-1f434385-eadb-49e4-89d2-0d97d0e67410.metadata.json",
+    "bytes": 86267,
+    "sha256": "2db6803bc66f01139b9704c52202f5e5102ddc97c7ef534df332eaec2521d273",
+    "archive": "2db6803bc66f01139b9704c52202f5e5102ddc97c7ef534df332eaec2521d273.json.gz",
+    "current_snapshot_id": 4495898897861643719,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00169-673b8cd9-23dd-4a26-85a1-af078223f146.metadata.json",
+    "bytes": 80292,
+    "sha256": "54a2b47ada9051f23256f245e8534f2e85c36127e865c3c2bffd4d2d4b8c2f74",
+    "archive": "54a2b47ada9051f23256f245e8534f2e85c36127e865c3c2bffd4d2d4b8c2f74.json.gz",
+    "current_snapshot_id": 4495898897861643719,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00170-20a4844f-b4bb-49ac-9f0e-9df200f0af0e.metadata.json",
+    "bytes": 81285,
+    "sha256": "1076804298b2a82e8f958e6078de49e94f7c1cd7f1559acabab2e66a1438e655",
+    "archive": "1076804298b2a82e8f958e6078de49e94f7c1cd7f1559acabab2e66a1438e655.json.gz",
+    "current_snapshot_id": 788537495035901089,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00171-f10ecfe5-620b-42a6-8d45-3761869ee902.metadata.json",
+    "bytes": 82284,
+    "sha256": "ab9e62391067b85f4d2e126a57dcb32daf57f2b296f6970f828b2a28c6b9d9f0",
+    "archive": "ab9e62391067b85f4d2e126a57dcb32daf57f2b296f6970f828b2a28c6b9d9f0.json.gz",
+    "current_snapshot_id": 5901164675955961902,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00172-6a215dc1-efad-45e0-bec0-d6236e96303a.metadata.json",
+    "bytes": 83282,
+    "sha256": "f92ad129f934dee2ccdfbf37098146c70dd0e66cff1afa659638cae951c4112c",
+    "archive": "f92ad129f934dee2ccdfbf37098146c70dd0e66cff1afa659638cae951c4112c.json.gz",
+    "current_snapshot_id": 2979078166875223186,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00173-a4f0a042-28d7-4cf5-ae55-07f3f791b403.metadata.json",
+    "bytes": 84275,
+    "sha256": "87de4a078a71b79fea24457ac02d9390a13fd88b52206c1fd87ce5f2d643bb02",
+    "archive": "87de4a078a71b79fea24457ac02d9390a13fd88b52206c1fd87ce5f2d643bb02.json.gz",
+    "current_snapshot_id": 466234141732390145,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00174-d9db5d19-8e5b-4318-a1af-32eb0f0a2b30.metadata.json",
+    "bytes": 85274,
+    "sha256": "32ad0ee7ad07aff06960b4a741f541dac43946b8773076d1536c0b0dd99b26ea",
+    "archive": "32ad0ee7ad07aff06960b4a741f541dac43946b8773076d1536c0b0dd99b26ea.json.gz",
+    "current_snapshot_id": 8311377144966915132,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00175-ac46af4b-c52e-45b5-9063-4e1c824bd1dd.metadata.json",
+    "bytes": 86267,
+    "sha256": "738654d3bf028a7e33d2735fdf5f7d0091ce977516769ba5133f9d0e30b4cff6",
+    "archive": "738654d3bf028a7e33d2735fdf5f7d0091ce977516769ba5133f9d0e30b4cff6.json.gz",
+    "current_snapshot_id": 644385715192316394,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00176-c7cf5280-76f7-48fd-a96b-de87d27e52c3.metadata.json",
+    "bytes": 87334,
+    "sha256": "999c3dc2d841eaa1577d1370ca52326f316ae2da7b29d556dbe7f08d9ad6a6e0",
+    "archive": "999c3dc2d841eaa1577d1370ca52326f316ae2da7b29d556dbe7f08d9ad6a6e0.json.gz",
+    "current_snapshot_id": 2014239355834263103,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00177-38766c42-5de2-4e8c-82e8-c49d31557d8f.metadata.json",
+    "bytes": 79269,
+    "sha256": "29c36f9a8ef77fe7f9bf16a3aa3206fe480890790c3bec03b255feeed3e46df9",
+    "archive": "29c36f9a8ef77fe7f9bf16a3aa3206fe480890790c3bec03b255feeed3e46df9.json.gz",
+    "current_snapshot_id": 2014239355834263103,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00178-8d2ecb09-89e8-484d-b3b7-88d904f856f9.metadata.json",
+    "bytes": 80262,
+    "sha256": "9fc1c0936fa0fdce9773d2b13d3760a28b719e0a3c6c35b676d535303796c8ad",
+    "archive": "9fc1c0936fa0fdce9773d2b13d3760a28b719e0a3c6c35b676d535303796c8ad.json.gz",
+    "current_snapshot_id": 265724832857595806,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00179-c82cd617-480f-443b-a3ad-f895a28b78a4.metadata.json",
+    "bytes": 81261,
+    "sha256": "3a7600246c5d257e004c7adbff612bfe3ae77d9ebc5d7a6994bc17448d3bfbe3",
+    "archive": "3a7600246c5d257e004c7adbff612bfe3ae77d9ebc5d7a6994bc17448d3bfbe3.json.gz",
+    "current_snapshot_id": 3700466928494182611,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00180-0642a47a-c738-4549-a951-298a0cbe8d80.metadata.json",
+    "bytes": 82259,
+    "sha256": "eca6c3ff9401951c0836002ac3b4ba060629e62fe2746793832ca6f33daf74be",
+    "archive": "eca6c3ff9401951c0836002ac3b4ba060629e62fe2746793832ca6f33daf74be.json.gz",
+    "current_snapshot_id": 3923938735611325501,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00181-49e71832-2e90-4b73-be29-57e8defb0353.metadata.json",
+    "bytes": 83257,
+    "sha256": "3fd449867c5ad01af6f062848c30df0e0f2e8755687f0af7a5c5e777d242e2e7",
+    "archive": "3fd449867c5ad01af6f062848c30df0e0f2e8755687f0af7a5c5e777d242e2e7.json.gz",
+    "current_snapshot_id": 8669032873260492488,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00182-2a7eefaa-78c0-4730-8f54-851fb18e331a.metadata.json",
+    "bytes": 84282,
+    "sha256": "134229295b1f4f9cfb26e42d6bd08cd7c77083bb65be955c2b6554e0523360b2",
+    "archive": "134229295b1f4f9cfb26e42d6bd08cd7c77083bb65be955c2b6554e0523360b2.json.gz",
+    "current_snapshot_id": 4492173556185491357,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00183-a94f20af-50e7-4121-a78d-874446ffa092.metadata.json",
+    "bytes": 85280,
+    "sha256": "94a171b8e7e6c927bfbd2ecd0207d2804c03fdd62ffa0db58e232589573b7dbc",
+    "archive": "94a171b8e7e6c927bfbd2ecd0207d2804c03fdd62ffa0db58e232589573b7dbc.json.gz",
+    "current_snapshot_id": 8267191327276702431,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00184-a45ca22f-28ed-4a46-8250-7ff5ec4c106c.metadata.json",
+    "bytes": 86273,
+    "sha256": "2575c73aa6f6c363d35865d95274d016a7bcc52aa333781cc962aef8500851b2",
+    "archive": "2575c73aa6f6c363d35865d95274d016a7bcc52aa333781cc962aef8500851b2.json.gz",
+    "current_snapshot_id": 666437773291032751,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00185-d0873ec2-411f-4612-b0d2-3a30bd0b71e8.metadata.json",
+    "bytes": 80291,
+    "sha256": "fe01d806944e73d0a891c2acd171b334688f87515392e4b51aad839f804026a1",
+    "archive": "fe01d806944e73d0a891c2acd171b334688f87515392e4b51aad839f804026a1.json.gz",
+    "current_snapshot_id": 666437773291032751,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00186-c12084d7-b8d7-4fbd-a81e-439559299593.metadata.json",
+    "bytes": 81290,
+    "sha256": "a399d827be4554c93bd67eac231cae0a8706f919d11b062957370f0a79534f3e",
+    "archive": "a399d827be4554c93bd67eac231cae0a8706f919d11b062957370f0a79534f3e.json.gz",
+    "current_snapshot_id": 2755303643712376578,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00187-6626e5c7-3af1-47bd-bfa9-ec566aca87a5.metadata.json",
+    "bytes": 82288,
+    "sha256": "444a595a57d04e488fb841f6173fc1359dde8e3fcd4f853fda047528257019b9",
+    "archive": "444a595a57d04e488fb841f6173fc1359dde8e3fcd4f853fda047528257019b9.json.gz",
+    "current_snapshot_id": 5777521304738522609,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00188-a1f7b178-66b6-4f99-a8d6-33716baf051f.metadata.json",
+    "bytes": 83286,
+    "sha256": "b8996f505c6040d92eb4a5ca62daf586e64852c3ae7632d9a3c488ba697e467f",
+    "archive": "b8996f505c6040d92eb4a5ca62daf586e64852c3ae7632d9a3c488ba697e467f.json.gz",
+    "current_snapshot_id": 2255242952240202085,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00189-75764f63-e740-47e7-9550-b09247ea6b22.metadata.json",
+    "bytes": 84284,
+    "sha256": "b0be3544fa4b937d18c16c99a4a49d2ccf400289f90b27958f8f0a35f5f81265",
+    "archive": "b0be3544fa4b937d18c16c99a4a49d2ccf400289f90b27958f8f0a35f5f81265.json.gz",
+    "current_snapshot_id": 7039155701355720319,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00190-2925cc54-3e05-4ff2-867f-b525ca73b8c1.metadata.json",
+    "bytes": 85277,
+    "sha256": "70af673ee735e7a541181b98bf9327946176699dbcabac16e2695358450a5d6f",
+    "archive": "70af673ee735e7a541181b98bf9327946176699dbcabac16e2695358450a5d6f.json.gz",
+    "current_snapshot_id": 649620383332977422,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00191-faf31830-5df8-479c-a96d-2fff68f4fba2.metadata.json",
+    "bytes": 86276,
+    "sha256": "ecb11ef51ddabdf8ce17b0b378747552e12321f710ca28283238c80645a9de8c",
+    "archive": "ecb11ef51ddabdf8ce17b0b378747552e12321f710ca28283238c80645a9de8c.json.gz",
+    "current_snapshot_id": 8769534785044804911,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00192-2443ea18-be45-4854-9c18-85696f05d8fd.metadata.json",
+    "bytes": 79228,
+    "sha256": "12f9e89159aaa784316faa38bb06ab7129c877ba319b08ac07cd0da4145b9062",
+    "archive": "12f9e89159aaa784316faa38bb06ab7129c877ba319b08ac07cd0da4145b9062.json.gz",
+    "current_snapshot_id": 8769534785044804911,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00193-b82512d1-b785-4285-b461-44d4f2751d39.metadata.json",
+    "bytes": 80226,
+    "sha256": "aa0ff8c05edda9f8e0bff718b2ea46271134db1a4e4b93147dbbf20ece5d9b43",
+    "archive": "aa0ff8c05edda9f8e0bff718b2ea46271134db1a4e4b93147dbbf20ece5d9b43.json.gz",
+    "current_snapshot_id": 9040527140034742565,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00194-7be85795-b7c4-462e-9009-6bdbc4c318db.metadata.json",
+    "bytes": 81219,
+    "sha256": "21260e2e82b99e36654fb22f7a3e30d27d786bfb8a935209e927dae0140f303b",
+    "archive": "21260e2e82b99e36654fb22f7a3e30d27d786bfb8a935209e927dae0140f303b.json.gz",
+    "current_snapshot_id": 452559648310475778,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00195-2f70d159-4884-45cb-aa67-74d340e82fa5.metadata.json",
+    "bytes": 82218,
+    "sha256": "c8cbc09923c53cd9143736eaf5d28e6484aea0c0892f375f550e356e2236049c",
+    "archive": "c8cbc09923c53cd9143736eaf5d28e6484aea0c0892f375f550e356e2236049c.json.gz",
+    "current_snapshot_id": 4725009740199653438,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00196-e5da15c8-aceb-4de6-b47f-a78930e1c2a2.metadata.json",
+    "bytes": 83216,
+    "sha256": "1a9cf59aee0fe9ae778f44e8cf91d9cd481f6825cd1b5ecd427a715bc4a863d4",
+    "archive": "1a9cf59aee0fe9ae778f44e8cf91d9cd481f6825cd1b5ecd427a715bc4a863d4.json.gz",
+    "current_snapshot_id": 3729711174976315755,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00197-4689e4eb-ba1d-46b3-8372-c26f474a456c.metadata.json",
+    "bytes": 84214,
+    "sha256": "7f60c5fd9715764e37f42dd4e755dffe46aced1303fa74bbefc5fb320e8898fd",
+    "archive": "7f60c5fd9715764e37f42dd4e755dffe46aced1303fa74bbefc5fb320e8898fd.json.gz",
+    "current_snapshot_id": 2103875112961602194,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00198-29a961af-9378-4427-a666-46f14ba0c6cb.metadata.json",
+    "bytes": 85280,
+    "sha256": "62b74cf67045c9a993b1baf68e999bb6b850ba88c70932c2fe9cdc0e07dfb9c3",
+    "archive": "62b74cf67045c9a993b1baf68e999bb6b850ba88c70932c2fe9cdc0e07dfb9c3.json.gz",
+    "current_snapshot_id": 2131116088035846981,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00199-26041bb6-e6bb-4da7-9812-2abf57fb8ae3.metadata.json",
+    "bytes": 86278,
+    "sha256": "9b6be2b68c6b32919c6d4043ec89bd0c9f9f9fdcc853341019ce8fb133713afd",
+    "archive": "9b6be2b68c6b32919c6d4043ec89bd0c9f9f9fdcc853341019ce8fb133713afd.json.gz",
+    "current_snapshot_id": 7442841263476882022,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00200-c96e4349-34a3-4b54-97c1-6854cd09bb67.metadata.json",
+    "bytes": 78209,
+    "sha256": "e9dfe2c8770de97e25f337ea8b616c5df458877a67951009b651eb5ab8f943db",
+    "archive": "e9dfe2c8770de97e25f337ea8b616c5df458877a67951009b651eb5ab8f943db.json.gz",
+    "current_snapshot_id": 7442841263476882022,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00201-dc8fa391-0399-4a06-89ba-833fa08bdae5.metadata.json",
+    "bytes": 79207,
+    "sha256": "ff27bb1442d42a8643dfc7e204900d511d11f0119a6e6d5c3281ede218435c55",
+    "archive": "ff27bb1442d42a8643dfc7e204900d511d11f0119a6e6d5c3281ede218435c55.json.gz",
+    "current_snapshot_id": 3621607778616158947,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00202-1f757214-e089-46a9-b23b-5e26b0160131.metadata.json",
+    "bytes": 80232,
+    "sha256": "8223947eb4b10cd4a3232e286874449dd49c7eb6d894cea91e8bc806e54bccee",
+    "archive": "8223947eb4b10cd4a3232e286874449dd49c7eb6d894cea91e8bc806e54bccee.json.gz",
+    "current_snapshot_id": 2328205601615605953,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00203-eb03821c-1989-41d9-88d3-f2cc297a6311.metadata.json",
+    "bytes": 81230,
+    "sha256": "a2b105693460b5cdc4bb0502c20e7268449c18de58f94c0dd1fb00457499681d",
+    "archive": "a2b105693460b5cdc4bb0502c20e7268449c18de58f94c0dd1fb00457499681d.json.gz",
+    "current_snapshot_id": 4459787367444242398,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00204-695cc68e-9eba-4fc1-bb0b-ab6f2040aba8.metadata.json",
+    "bytes": 82228,
+    "sha256": "519c2a274e87c22ef12ec2e0774ff71d07a349d2e822bc9d85bce30c932756c1",
+    "archive": "519c2a274e87c22ef12ec2e0774ff71d07a349d2e822bc9d85bce30c932756c1.json.gz",
+    "current_snapshot_id": 3248458320191798352,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00205-e9deda16-a1af-4640-be80-d44621da3d98.metadata.json",
+    "bytes": 83226,
+    "sha256": "f4dd4cef4ca154f37f53491ffa015fa41da38a3c44100ba0f54f648f048e8287",
+    "archive": "f4dd4cef4ca154f37f53491ffa015fa41da38a3c44100ba0f54f648f048e8287.json.gz",
+    "current_snapshot_id": 7809329890460999891,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00206-79c656b0-2717-40db-b748-ad377489ee02.metadata.json",
+    "bytes": 84224,
+    "sha256": "c27ac0550957e14539deb0ff114110e1a2118aa16fe80825e29419627aab2eb6",
+    "archive": "c27ac0550957e14539deb0ff114110e1a2118aa16fe80825e29419627aab2eb6.json.gz",
+    "current_snapshot_id": 5902778177225559006,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00207-6e188abc-f873-40df-ba34-73c08a37ee51.metadata.json",
+    "bytes": 85222,
+    "sha256": "4cfae7a1c81e86e7b71861ce75a91f3177f143e76a72c21a8f290df66ff87d6f",
+    "archive": "4cfae7a1c81e86e7b71861ce75a91f3177f143e76a72c21a8f290df66ff87d6f.json.gz",
+    "current_snapshot_id": 8135023555892737124,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00208-b93fd55f-9e18-4195-8aca-500ef3ed8903.metadata.json",
+    "bytes": 79240,
+    "sha256": "0798e7230bca4416748eb4b82e6b39cd4902430e9deec94bf9a13272b3ef01a4",
+    "archive": "0798e7230bca4416748eb4b82e6b39cd4902430e9deec94bf9a13272b3ef01a4.json.gz",
+    "current_snapshot_id": 8135023555892737124,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00209-2c81f522-0dd3-4aac-8d53-09d0320a3463.metadata.json",
+    "bytes": 80238,
+    "sha256": "d88f04e237d1ef362cb243e946d96776c9a5320510aa9cc2b89026822518e5f1",
+    "archive": "d88f04e237d1ef362cb243e946d96776c9a5320510aa9cc2b89026822518e5f1.json.gz",
+    "current_snapshot_id": 6476413452958033397,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00210-e7773cf4-d676-4786-a609-998e1d66b433.metadata.json",
+    "bytes": 81236,
+    "sha256": "10ca5c27c30bc7353e1a5c547a492985ec72b21d1f929d8b40ac81cef6a35a5b",
+    "archive": "10ca5c27c30bc7353e1a5c547a492985ec72b21d1f929d8b40ac81cef6a35a5b.json.gz",
+    "current_snapshot_id": 2323772944577459098,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00211-a72743bf-25e2-4f30-a8c3-db3d11da3b18.metadata.json",
+    "bytes": 82234,
+    "sha256": "09b279d3e461dac64d1fef1da7b9d02a0d36e367df14cd52dafe630df90b10b4",
+    "archive": "09b279d3e461dac64d1fef1da7b9d02a0d36e367df14cd52dafe630df90b10b4.json.gz",
+    "current_snapshot_id": 8905664263994787044,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00212-80631e81-20bf-4f6c-aa79-ff2df8ada48c.metadata.json",
+    "bytes": 83232,
+    "sha256": "591a27b1f0b8b61286f857838d82dfa73fb17b64d9a05338614c57b790fd5e55",
+    "archive": "591a27b1f0b8b61286f857838d82dfa73fb17b64d9a05338614c57b790fd5e55.json.gz",
+    "current_snapshot_id": 8121976991264921487,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00213-6fb19236-8c87-4bca-8b28-4639f8755139.metadata.json",
+    "bytes": 84230,
+    "sha256": "51b7c582bbb919a12ae0776df290d461e7bf6a8e69863a8944b6678e5f4b9f7d",
+    "archive": "51b7c582bbb919a12ae0776df290d461e7bf6a8e69863a8944b6678e5f4b9f7d.json.gz",
+    "current_snapshot_id": 1729942064362435468,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00214-f9ded791-6604-4e00-af3b-b16bcbc903b2.metadata.json",
+    "bytes": 85228,
+    "sha256": "2a7b7c0f9acd6ad83f270558b5ec04a32c104fc4f6eb468c81eabb9883870ce4",
+    "archive": "2a7b7c0f9acd6ad83f270558b5ec04a32c104fc4f6eb468c81eabb9883870ce4.json.gz",
+    "current_snapshot_id": 2425767992028934564,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00215-326f6be4-d921-4976-8717-e7c06641f3f4.metadata.json",
+    "bytes": 78220,
+    "sha256": "80fa9f588171365b5645a8410fd90f22382887a1c8b7e7e6c287fc109a591dbc",
+    "archive": "80fa9f588171365b5645a8410fd90f22382887a1c8b7e7e6c287fc109a591dbc.json.gz",
+    "current_snapshot_id": 2425767992028934564,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00216-245c06b5-73c7-49ec-b97e-e4fade1e1263.metadata.json",
+    "bytes": 79218,
+    "sha256": "afb045b21115dce243cdbe3b8820ace9ba445bf7c6c8e41a10e594f21432765d",
+    "archive": "afb045b21115dce243cdbe3b8820ace9ba445bf7c6c8e41a10e594f21432765d.json.gz",
+    "current_snapshot_id": 6013904514615424924,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00217-1d0ff145-9894-4b08-aaa2-8a11ab574844.metadata.json",
+    "bytes": 80216,
+    "sha256": "da4177fb119b392f0f34bab9e9babd0ddee2abf58ec35488809e73cdc093a493",
+    "archive": "da4177fb119b392f0f34bab9e9babd0ddee2abf58ec35488809e73cdc093a493.json.gz",
+    "current_snapshot_id": 8155770360709706179,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00218-7afa07d2-e28c-4f74-995b-37169b5ee5fc.metadata.json",
+    "bytes": 81214,
+    "sha256": "0e16e381f7475e12f75ef3e53f96d9e20c17297b5c7d914911ad527224aa7a67",
+    "archive": "0e16e381f7475e12f75ef3e53f96d9e20c17297b5c7d914911ad527224aa7a67.json.gz",
+    "current_snapshot_id": 3213925995852614365,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00219-e2ec51e2-3933-4f73-9bdd-bace61b95f5a.metadata.json",
+    "bytes": 82239,
+    "sha256": "8d0c57036a601dc2a5034bc6163c38c717b92e2df0ab0dd4d17d55c5630db482",
+    "archive": "8d0c57036a601dc2a5034bc6163c38c717b92e2df0ab0dd4d17d55c5630db482.json.gz",
+    "current_snapshot_id": 6006949099542700064,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00220-7c3df524-d6f9-474c-a3d5-ecaba4f0e346.metadata.json",
+    "bytes": 83237,
+    "sha256": "954005ce9a2aa8a6f676b55eb160a02793b5ff364524d07a4501cd2a3c8a8747",
+    "archive": "954005ce9a2aa8a6f676b55eb160a02793b5ff364524d07a4501cd2a3c8a8747.json.gz",
+    "current_snapshot_id": 3910247960017608162,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00221-75dd7567-f762-49fc-a4a4-75c654d49253.metadata.json",
+    "bytes": 84235,
+    "sha256": "da3cbc896f782517e9ad90efb47b34a15e7a398f28e73e29ed36406e775909bb",
+    "archive": "da3cbc896f782517e9ad90efb47b34a15e7a398f28e73e29ed36406e775909bb.json.gz",
+    "current_snapshot_id": 3377391869349213020,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00222-e779a97a-0191-4a6e-9378-142d1f209bfa.metadata.json",
+    "bytes": 85233,
+    "sha256": "896b1dd5c994780584856b9660d67192346eaff1457010fe014ba6590793ac78",
+    "archive": "896b1dd5c994780584856b9660d67192346eaff1457010fe014ba6590793ac78.json.gz",
+    "current_snapshot_id": 1774627067808153913,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00223-6ff44404-887f-4fd4-802a-72ae996eb36c.metadata.json",
+    "bytes": 79251,
+    "sha256": "11960e58d910e623b3a49537798d013844d1f433d1e555a61a0aafee804d0f73",
+    "archive": "11960e58d910e623b3a49537798d013844d1f433d1e555a61a0aafee804d0f73.json.gz",
+    "current_snapshot_id": 1774627067808153913,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00224-5cf5799e-052d-4a78-ac9c-553f3eaeed07.metadata.json",
+    "bytes": 80249,
+    "sha256": "71c3abe815bfa3c97b003469e5a927d79939f9f639228949350b50a86b811e16",
+    "archive": "71c3abe815bfa3c97b003469e5a927d79939f9f639228949350b50a86b811e16.json.gz",
+    "current_snapshot_id": 3333379549558475597,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00225-3555306b-d4c2-41b1-916c-9f7bef01e495.metadata.json",
+    "bytes": 81247,
+    "sha256": "203bbb1e7852332c33520286a7f959938cbb5abef0456a76c0aca2decbbfae42",
+    "archive": "203bbb1e7852332c33520286a7f959938cbb5abef0456a76c0aca2decbbfae42.json.gz",
+    "current_snapshot_id": 4888101233708820234,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00226-0bfae645-139b-41b2-bd9d-c4a596903a7f.metadata.json",
+    "bytes": 82240,
+    "sha256": "b7306000a334b261f4ab40dff525b67a7e97bf4417f3e9339ed4315a09e705e3",
+    "archive": "b7306000a334b261f4ab40dff525b67a7e97bf4417f3e9339ed4315a09e705e3.json.gz",
+    "current_snapshot_id": 935019609119155051,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00227-203ee3af-86b0-4288-ae3c-e4465b00aa05.metadata.json",
+    "bytes": 83239,
+    "sha256": "d2d0d9288279716d9802c3db4510ebec5a360b4e4c32c5964a221cc488fdc6e3",
+    "archive": "d2d0d9288279716d9802c3db4510ebec5a360b4e4c32c5964a221cc488fdc6e3.json.gz",
+    "current_snapshot_id": 6674948776072208542,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00228-94ff31ac-1dff-4e62-b6bd-f1025518599e.metadata.json",
+    "bytes": 84237,
+    "sha256": "0803ab5b0654095eae55caf3a1122069e9792b080de84865a99a1c7dd3d90ea2",
+    "archive": "0803ab5b0654095eae55caf3a1122069e9792b080de84865a99a1c7dd3d90ea2.json.gz",
+    "current_snapshot_id": 2585567583536542843,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00229-5a799699-70ff-456b-98a1-b106c4c6f8c3.metadata.json",
+    "bytes": 85230,
+    "sha256": "9d73f855f7db7cee224031ff806bad04bc5a0ef171a935051f177c09b1c6180a",
+    "archive": "9d73f855f7db7cee224031ff806bad04bc5a0ef171a935051f177c09b1c6180a.json.gz",
+    "current_snapshot_id": 320940234849154734,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00230-c81a8842-d7a6-4b8f-8185-639b2684ea2e.metadata.json",
+    "bytes": 78197,
+    "sha256": "9b2dd39b06478bf12eced24a99e1beda1b0c1f56084ecf21184af5f92534e0dd",
+    "archive": "9b2dd39b06478bf12eced24a99e1beda1b0c1f56084ecf21184af5f92534e0dd.json.gz",
+    "current_snapshot_id": 320940234849154734,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00231-31167cb9-8e0c-44ee-83a7-6c11aa98c0dc.metadata.json",
+    "bytes": 79196,
+    "sha256": "1fd7dfda45c72418db8a8a276ba235c92e08e0e7711a2d75194283cfcc7791d3",
+    "archive": "1fd7dfda45c72418db8a8a276ba235c92e08e0e7711a2d75194283cfcc7791d3.json.gz",
+    "current_snapshot_id": 1276493256764337339,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00232-9e93de48-b538-423f-bdf1-c005ee9497da.metadata.json",
+    "bytes": 80194,
+    "sha256": "2c0c3a7a10a1a08083ebc5d6076af5a60fe0e30f33f4b413c7c96107f5929601",
+    "archive": "2c0c3a7a10a1a08083ebc5d6076af5a60fe0e30f33f4b413c7c96107f5929601.json.gz",
+    "current_snapshot_id": 8727582859462284636,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00233-952d38de-e293-40eb-add1-6f0c018efeae.metadata.json",
+    "bytes": 81192,
+    "sha256": "6db9189509b3df846f2ea99245e86bbf3ad09da3b4a8fdbecc555098298a16ab",
+    "archive": "6db9189509b3df846f2ea99245e86bbf3ad09da3b4a8fdbecc555098298a16ab.json.gz",
+    "current_snapshot_id": 6517189081528219439,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00234-61859703-2232-44cd-a280-4ccba5a10fe6.metadata.json",
+    "bytes": 82190,
+    "sha256": "d09f0c10bbe54b1de3ff00e403d693de5eeb95a9dc8848d095eea7c3d5739e8a",
+    "archive": "d09f0c10bbe54b1de3ff00e403d693de5eeb95a9dc8848d095eea7c3d5739e8a.json.gz",
+    "current_snapshot_id": 7980031427240208889,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00235-c8d57ad2-0b6f-4061-9ebf-85f6a88f17a7.metadata.json",
+    "bytes": 83188,
+    "sha256": "7bcf637c20be98d9b5d5467241d375ee1d7ac91a9cdeaf041204a20bb0981e9b",
+    "archive": "7bcf637c20be98d9b5d5467241d375ee1d7ac91a9cdeaf041204a20bb0981e9b.json.gz",
+    "current_snapshot_id": 5021130845852817923,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00236-f9042bfb-5689-4ac9-8960-ea3bcf08a822.metadata.json",
+    "bytes": 84186,
+    "sha256": "b42642254b7a705cbd41ebf4559b9c1e5ecd3f5f85d5afb8d99438706c6e8c85",
+    "archive": "b42642254b7a705cbd41ebf4559b9c1e5ecd3f5f85d5afb8d99438706c6e8c85.json.gz",
+    "current_snapshot_id": 3489608127069746492,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00237-7bfe75d9-b7df-45c9-9d8a-75ae19c1e2c9.metadata.json",
+    "bytes": 76112,
+    "sha256": "3113e0698f98860e95ca016d53f4bdcd12568a61011f654f85b475946291502e",
+    "archive": "3113e0698f98860e95ca016d53f4bdcd12568a61011f654f85b475946291502e.json.gz",
+    "current_snapshot_id": 3489608127069746492,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00238-159d46d6-2152-4546-aa2b-c12740037b4e.metadata.json",
+    "bytes": 77137,
+    "sha256": "9748c15367c19b90d16b3c2bcde4cf4f07e038fc873eda3eeea1e6e309d99a8a",
+    "archive": "9748c15367c19b90d16b3c2bcde4cf4f07e038fc873eda3eeea1e6e309d99a8a.json.gz",
+    "current_snapshot_id": 4782870654572406855,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00239-6ab87e08-5399-46d7-b984-c539fd77ef33.metadata.json",
+    "bytes": 78135,
+    "sha256": "9ee881061af8e4d746588ccb46fc2447a30da560f91ffbd79900265097f34e87",
+    "archive": "9ee881061af8e4d746588ccb46fc2447a30da560f91ffbd79900265097f34e87.json.gz",
+    "current_snapshot_id": 6133715827833893356,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00240-8668b92f-3e7c-4dc6-9ca5-a7a96627d789.metadata.json",
+    "bytes": 79202,
+    "sha256": "48b6f1b77ecd964cd254c602638ff49a95e455cb726ae08ddff7961cf368f4a9",
+    "archive": "48b6f1b77ecd964cd254c602638ff49a95e455cb726ae08ddff7961cf368f4a9.json.gz",
+    "current_snapshot_id": 3739608165293722385,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00241-f5dcdd3d-51b6-4548-bfd5-81098e59c886.metadata.json",
+    "bytes": 80200,
+    "sha256": "c8e09f442f256df4939b95c2cd7181c73fd31788b0e9da43fed02ccdc941d6c1",
+    "archive": "c8e09f442f256df4939b95c2cd7181c73fd31788b0e9da43fed02ccdc941d6c1.json.gz",
+    "current_snapshot_id": 5099433826161121779,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00242-b245cf0f-d106-4d15-8dbc-4f1f94933de5.metadata.json",
+    "bytes": 81198,
+    "sha256": "0fb5d12a70719df26d793de30e8fa12ce570eb17e4520f60d6c4b8e66df59f0b",
+    "archive": "0fb5d12a70719df26d793de30e8fa12ce570eb17e4520f60d6c4b8e66df59f0b.json.gz",
+    "current_snapshot_id": 8615153611185553792,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00243-8803a4ca-31a9-44cd-bffc-183d48883468.metadata.json",
+    "bytes": 82196,
+    "sha256": "410d15d9c48253ec28f37d97856b00a464d03392fddbd6ec0c34f516c153a524",
+    "archive": "410d15d9c48253ec28f37d97856b00a464d03392fddbd6ec0c34f516c153a524.json.gz",
+    "current_snapshot_id": 8189415836137630090,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00244-21fa602a-ec56-4922-8d3c-b3329116bf5f.metadata.json",
+    "bytes": 83194,
+    "sha256": "bdcc22ff6508f219bf81bddf8d6a8117efb661df26b0610d2d03249c07958e32",
+    "archive": "bdcc22ff6508f219bf81bddf8d6a8117efb661df26b0610d2d03249c07958e32.json.gz",
+    "current_snapshot_id": 2284771711128888681,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00245-5683b9ca-d6bb-456f-9f21-d716410ee87f.metadata.json",
+    "bytes": 84192,
+    "sha256": "9ebebac2690173d33c752912917b936f3b48d3687617eda8a68447ac0c7a4f48",
+    "archive": "9ebebac2690173d33c752912917b936f3b48d3687617eda8a68447ac0c7a4f48.json.gz",
+    "current_snapshot_id": 3301398120772126112,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00246-58e7f673-3484-4556-9796-44e87b120342.metadata.json",
+    "bytes": 85190,
+    "sha256": "fd0572c2370e09710fcd3c8c10810764f467cda401be208df7b596997df7ab9e",
+    "archive": "fd0572c2370e09710fcd3c8c10810764f467cda401be208df7b596997df7ab9e.json.gz",
+    "current_snapshot_id": 6900508951538610283,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00247-5a0373a8-c6a5-48c5-a87c-d7bf41d434f0.metadata.json",
+    "bytes": 86254,
+    "sha256": "d7605461eea733f856c6db77a78639a8a2b5d1f83a5a1224aa876de6bc3e8ddc",
+    "archive": "d7605461eea733f856c6db77a78639a8a2b5d1f83a5a1224aa876de6bc3e8ddc.json.gz",
+    "current_snapshot_id": 1043874204792707476,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00248-b7881d9a-6f87-4928-83ca-7f0dab951b63.metadata.json",
+    "bytes": 87320,
+    "sha256": "12a7ebf8053756034ba41a6cd9fbcb30dd9d019a1c6cc3c8f86d69918e691849",
+    "archive": "12a7ebf8053756034ba41a6cd9fbcb30dd9d019a1c6cc3c8f86d69918e691849.json.gz",
+    "current_snapshot_id": 1214285297928602773,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00249-8f54d5f1-4a0c-4fad-88e0-0b098deb6a6b.metadata.json",
+    "bytes": 88387,
+    "sha256": "d805b407809053605a3bbc21d94afb0972ab531f4e2fff90a480f576a293bc0a",
+    "archive": "d805b407809053605a3bbc21d94afb0972ab531f4e2fff90a480f576a293bc0a.json.gz",
+    "current_snapshot_id": 5003398370178017923,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00250-49a58c0a-ed0e-4b41-8967-5dfa0efb7d1b.metadata.json",
+    "bytes": 89449,
+    "sha256": "20a011857f740e5ffbac08e6294b429db76d98ea41750d1082a4ba741668242e",
+    "archive": "20a011857f740e5ffbac08e6294b429db76d98ea41750d1082a4ba741668242e.json.gz",
+    "current_snapshot_id": 504151932116597669,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00251-9209bdaa-aa07-44ac-9d64-306537868537.metadata.json",
+    "bytes": 90516,
+    "sha256": "2cf2d088229f9cb83195b06212bc77bbbf1bddc1ec11e6f2dcaf7b49f92d0574",
+    "archive": "2cf2d088229f9cb83195b06212bc77bbbf1bddc1ec11e6f2dcaf7b49f92d0574.json.gz",
+    "current_snapshot_id": 5781817426736069196,
+    "delete_after_commit_enabled": false
+   },
+   {
+    "location": "s3://warehouse/bench/events/metadata/00252-4b85ba02-28cd-46fc-b198-d5240fe68995.metadata.json",
+    "bytes": 91582,
+    "sha256": "287b46c76172947eab35e0452be1f6cdf0edc6c295cf7a9ce2afe734e43f6861",
+    "archive": "287b46c76172947eab35e0452be1f6cdf0edc6c295cf7a9ce2afe734e43f6861.json.gz",
+    "current_snapshot_id": 5082241748807820699,
+    "delete_after_commit_enabled": false
+   }
+  ],
+  "listed": 212,
+  "required_locations": [
+   "s3://warehouse/bench/events/metadata/00042-66505b83-41f6-4d1e-b8ec-e41c589cd4c4.metadata.json",
+   "s3://warehouse/bench/events/metadata/00044-73c15e11-6509-4d61-b204-f024357bf1d2.metadata.json",
+   "s3://warehouse/bench/events/metadata/00047-747fd0b4-dbbd-480e-94ce-9d9a8a575e54.metadata.json",
+   "s3://warehouse/bench/events/metadata/00050-1deeaa8f-b350-41f2-927d-3fee4531fd3c.metadata.json",
+   "s3://warehouse/bench/events/metadata/00053-2b2e126c-6497-46a3-bf7a-5c3a7f8eafc3.metadata.json",
+   "s3://warehouse/bench/events/metadata/00055-23cb9fab-9d35-41c7-9f7a-0c7dcba2284e.metadata.json",
+   "s3://warehouse/bench/events/metadata/00058-90951242-1c76-4057-ba08-f2a67295f1f2.metadata.json",
+   "s3://warehouse/bench/events/metadata/00061-63b1ddb6-b413-41e9-af0f-3845c1b12537.metadata.json",
+   "s3://warehouse/bench/events/metadata/00064-edc5596d-77ec-447e-bdb2-5301e5cdcb22.metadata.json",
+   "s3://warehouse/bench/events/metadata/00067-6cc34bbb-5875-4e15-bd3d-c80d20e28f3f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00070-734bbbfe-c1a8-4e73-abf2-8372c4c21983.metadata.json",
+   "s3://warehouse/bench/events/metadata/00073-00068adb-83b4-4634-a341-c00094b208da.metadata.json",
+   "s3://warehouse/bench/events/metadata/00076-999d2e1a-82f9-4c8d-8f51-4fba7ed35943.metadata.json",
+   "s3://warehouse/bench/events/metadata/00079-dfc4b2fa-ccf4-48d2-8fb0-d68c149906d0.metadata.json",
+   "s3://warehouse/bench/events/metadata/00082-fd47d86a-8865-42a8-bff1-8c17970ce102.metadata.json",
+   "s3://warehouse/bench/events/metadata/00084-74b36c93-d22e-473e-aef1-da15229e5106.metadata.json",
+   "s3://warehouse/bench/events/metadata/00088-e6554996-5fea-4a0e-89f6-936ce9264373.metadata.json",
+   "s3://warehouse/bench/events/metadata/00091-01be1e26-d468-49d6-8a3e-84d5fb0f40b6.metadata.json",
+   "s3://warehouse/bench/events/metadata/00094-8f04f736-29a8-4ca1-8c62-b343b81e7800.metadata.json",
+   "s3://warehouse/bench/events/metadata/00097-50916554-ba76-4f84-88b0-a3f5e746e8e7.metadata.json",
+   "s3://warehouse/bench/events/metadata/00100-de8a84eb-0c65-4302-bd94-0ca1efe93de4.metadata.json",
+   "s3://warehouse/bench/events/metadata/00104-4d493a96-b762-4bd9-81cb-d5a0022c6a62.metadata.json",
+   "s3://warehouse/bench/events/metadata/00108-7acd4d40-e52b-4a03-8cf4-792965972c8f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00111-0448feb2-0a52-43e1-9682-644df28f668b.metadata.json",
+   "s3://warehouse/bench/events/metadata/00115-64088cf9-d9d2-47e2-ba0a-473e9da746c1.metadata.json",
+   "s3://warehouse/bench/events/metadata/00118-9b68b880-99bc-4c6c-b30e-fe73284694bd.metadata.json",
+   "s3://warehouse/bench/events/metadata/00124-549f69c8-79c5-41f6-9acd-56d7b30d96fb.metadata.json",
+   "s3://warehouse/bench/events/metadata/00127-756325b8-5729-482b-a49f-88d52e670402.metadata.json",
+   "s3://warehouse/bench/events/metadata/00131-7e5f9503-210c-43a4-9d14-19c77fde009d.metadata.json",
+   "s3://warehouse/bench/events/metadata/00134-accfde9b-9f52-4c20-a31c-3d0abe7f4573.metadata.json",
+   "s3://warehouse/bench/events/metadata/00136-e2a3cf9a-1a2b-4cd8-bf7b-f0b9b65687ed.metadata.json",
+   "s3://warehouse/bench/events/metadata/00140-a21d49c2-f017-4dec-9c5f-810cf3cc092a.metadata.json",
+   "s3://warehouse/bench/events/metadata/00144-f313b24e-8cc9-4d3f-ab0a-3b17a7171294.metadata.json",
+   "s3://warehouse/bench/events/metadata/00148-35add3c1-9164-468e-b3af-eb92f4b08561.metadata.json",
+   "s3://warehouse/bench/events/metadata/00151-6cca98d5-a047-4b93-933d-d63fcee2134c.metadata.json",
+   "s3://warehouse/bench/events/metadata/00152-467099b2-3cf1-402d-9e1d-b27d8b19d2c5.metadata.json",
+   "s3://warehouse/bench/events/metadata/00153-c9a67b64-3a6b-4b92-a76c-bba00d94b118.metadata.json",
+   "s3://warehouse/bench/events/metadata/00154-6af46f5c-1d66-469b-8d97-730446358008.metadata.json",
+   "s3://warehouse/bench/events/metadata/00155-f019e658-2002-44e4-b7cf-c35bd521c146.metadata.json",
+   "s3://warehouse/bench/events/metadata/00156-240b8e6b-b5f8-4da3-b6b8-484e73db940d.metadata.json",
+   "s3://warehouse/bench/events/metadata/00157-c99e3c3a-2cf8-4388-b0fd-44bd431101d0.metadata.json",
+   "s3://warehouse/bench/events/metadata/00158-a1a80420-c364-4c0e-9225-68268481ec5f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00159-60accbbd-3a28-4796-8ca8-8955269dade4.metadata.json",
+   "s3://warehouse/bench/events/metadata/00160-ed4a6e74-9f10-4ee9-9405-bc7503c5634b.metadata.json",
+   "s3://warehouse/bench/events/metadata/00161-0318231c-0d23-48ad-83e0-fc02987b95a3.metadata.json",
+   "s3://warehouse/bench/events/metadata/00162-b2bb66ab-2955-4c79-b093-a33e208a180a.metadata.json",
+   "s3://warehouse/bench/events/metadata/00163-5670bd05-4f13-4d8e-a97c-e0a5fc97015d.metadata.json",
+   "s3://warehouse/bench/events/metadata/00164-a9d4bcb5-0466-4570-b5d2-58253918f971.metadata.json",
+   "s3://warehouse/bench/events/metadata/00165-e87021f0-8618-4f9f-800e-d772c2a454f4.metadata.json",
+   "s3://warehouse/bench/events/metadata/00166-84a0cc27-8704-40dc-9ca0-3a20b851884f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00167-45a769da-5c30-4b6e-ad66-a3e6e8c3b203.metadata.json",
+   "s3://warehouse/bench/events/metadata/00168-1f434385-eadb-49e4-89d2-0d97d0e67410.metadata.json",
+   "s3://warehouse/bench/events/metadata/00169-673b8cd9-23dd-4a26-85a1-af078223f146.metadata.json",
+   "s3://warehouse/bench/events/metadata/00170-20a4844f-b4bb-49ac-9f0e-9df200f0af0e.metadata.json",
+   "s3://warehouse/bench/events/metadata/00171-f10ecfe5-620b-42a6-8d45-3761869ee902.metadata.json",
+   "s3://warehouse/bench/events/metadata/00172-6a215dc1-efad-45e0-bec0-d6236e96303a.metadata.json",
+   "s3://warehouse/bench/events/metadata/00173-a4f0a042-28d7-4cf5-ae55-07f3f791b403.metadata.json",
+   "s3://warehouse/bench/events/metadata/00174-d9db5d19-8e5b-4318-a1af-32eb0f0a2b30.metadata.json",
+   "s3://warehouse/bench/events/metadata/00175-ac46af4b-c52e-45b5-9063-4e1c824bd1dd.metadata.json",
+   "s3://warehouse/bench/events/metadata/00176-c7cf5280-76f7-48fd-a96b-de87d27e52c3.metadata.json",
+   "s3://warehouse/bench/events/metadata/00177-38766c42-5de2-4e8c-82e8-c49d31557d8f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00178-8d2ecb09-89e8-484d-b3b7-88d904f856f9.metadata.json",
+   "s3://warehouse/bench/events/metadata/00179-c82cd617-480f-443b-a3ad-f895a28b78a4.metadata.json",
+   "s3://warehouse/bench/events/metadata/00180-0642a47a-c738-4549-a951-298a0cbe8d80.metadata.json",
+   "s3://warehouse/bench/events/metadata/00181-49e71832-2e90-4b73-be29-57e8defb0353.metadata.json",
+   "s3://warehouse/bench/events/metadata/00182-2a7eefaa-78c0-4730-8f54-851fb18e331a.metadata.json",
+   "s3://warehouse/bench/events/metadata/00183-a94f20af-50e7-4121-a78d-874446ffa092.metadata.json",
+   "s3://warehouse/bench/events/metadata/00184-a45ca22f-28ed-4a46-8250-7ff5ec4c106c.metadata.json",
+   "s3://warehouse/bench/events/metadata/00185-d0873ec2-411f-4612-b0d2-3a30bd0b71e8.metadata.json",
+   "s3://warehouse/bench/events/metadata/00186-c12084d7-b8d7-4fbd-a81e-439559299593.metadata.json",
+   "s3://warehouse/bench/events/metadata/00187-6626e5c7-3af1-47bd-bfa9-ec566aca87a5.metadata.json",
+   "s3://warehouse/bench/events/metadata/00188-a1f7b178-66b6-4f99-a8d6-33716baf051f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00189-75764f63-e740-47e7-9550-b09247ea6b22.metadata.json",
+   "s3://warehouse/bench/events/metadata/00190-2925cc54-3e05-4ff2-867f-b525ca73b8c1.metadata.json",
+   "s3://warehouse/bench/events/metadata/00191-faf31830-5df8-479c-a96d-2fff68f4fba2.metadata.json",
+   "s3://warehouse/bench/events/metadata/00192-2443ea18-be45-4854-9c18-85696f05d8fd.metadata.json",
+   "s3://warehouse/bench/events/metadata/00193-b82512d1-b785-4285-b461-44d4f2751d39.metadata.json",
+   "s3://warehouse/bench/events/metadata/00194-7be85795-b7c4-462e-9009-6bdbc4c318db.metadata.json",
+   "s3://warehouse/bench/events/metadata/00195-2f70d159-4884-45cb-aa67-74d340e82fa5.metadata.json",
+   "s3://warehouse/bench/events/metadata/00196-e5da15c8-aceb-4de6-b47f-a78930e1c2a2.metadata.json",
+   "s3://warehouse/bench/events/metadata/00197-4689e4eb-ba1d-46b3-8372-c26f474a456c.metadata.json",
+   "s3://warehouse/bench/events/metadata/00198-29a961af-9378-4427-a666-46f14ba0c6cb.metadata.json",
+   "s3://warehouse/bench/events/metadata/00199-26041bb6-e6bb-4da7-9812-2abf57fb8ae3.metadata.json",
+   "s3://warehouse/bench/events/metadata/00200-c96e4349-34a3-4b54-97c1-6854cd09bb67.metadata.json",
+   "s3://warehouse/bench/events/metadata/00201-dc8fa391-0399-4a06-89ba-833fa08bdae5.metadata.json",
+   "s3://warehouse/bench/events/metadata/00202-1f757214-e089-46a9-b23b-5e26b0160131.metadata.json",
+   "s3://warehouse/bench/events/metadata/00203-eb03821c-1989-41d9-88d3-f2cc297a6311.metadata.json",
+   "s3://warehouse/bench/events/metadata/00204-695cc68e-9eba-4fc1-bb0b-ab6f2040aba8.metadata.json",
+   "s3://warehouse/bench/events/metadata/00205-e9deda16-a1af-4640-be80-d44621da3d98.metadata.json",
+   "s3://warehouse/bench/events/metadata/00206-79c656b0-2717-40db-b748-ad377489ee02.metadata.json",
+   "s3://warehouse/bench/events/metadata/00207-6e188abc-f873-40df-ba34-73c08a37ee51.metadata.json",
+   "s3://warehouse/bench/events/metadata/00208-b93fd55f-9e18-4195-8aca-500ef3ed8903.metadata.json",
+   "s3://warehouse/bench/events/metadata/00209-2c81f522-0dd3-4aac-8d53-09d0320a3463.metadata.json",
+   "s3://warehouse/bench/events/metadata/00210-e7773cf4-d676-4786-a609-998e1d66b433.metadata.json",
+   "s3://warehouse/bench/events/metadata/00211-a72743bf-25e2-4f30-a8c3-db3d11da3b18.metadata.json",
+   "s3://warehouse/bench/events/metadata/00212-80631e81-20bf-4f6c-aa79-ff2df8ada48c.metadata.json",
+   "s3://warehouse/bench/events/metadata/00213-6fb19236-8c87-4bca-8b28-4639f8755139.metadata.json",
+   "s3://warehouse/bench/events/metadata/00214-f9ded791-6604-4e00-af3b-b16bcbc903b2.metadata.json",
+   "s3://warehouse/bench/events/metadata/00215-326f6be4-d921-4976-8717-e7c06641f3f4.metadata.json",
+   "s3://warehouse/bench/events/metadata/00216-245c06b5-73c7-49ec-b97e-e4fade1e1263.metadata.json",
+   "s3://warehouse/bench/events/metadata/00217-1d0ff145-9894-4b08-aaa2-8a11ab574844.metadata.json",
+   "s3://warehouse/bench/events/metadata/00218-7afa07d2-e28c-4f74-995b-37169b5ee5fc.metadata.json",
+   "s3://warehouse/bench/events/metadata/00219-e2ec51e2-3933-4f73-9bdd-bace61b95f5a.metadata.json",
+   "s3://warehouse/bench/events/metadata/00220-7c3df524-d6f9-474c-a3d5-ecaba4f0e346.metadata.json",
+   "s3://warehouse/bench/events/metadata/00221-75dd7567-f762-49fc-a4a4-75c654d49253.metadata.json",
+   "s3://warehouse/bench/events/metadata/00222-e779a97a-0191-4a6e-9378-142d1f209bfa.metadata.json",
+   "s3://warehouse/bench/events/metadata/00223-6ff44404-887f-4fd4-802a-72ae996eb36c.metadata.json",
+   "s3://warehouse/bench/events/metadata/00224-5cf5799e-052d-4a78-ac9c-553f3eaeed07.metadata.json",
+   "s3://warehouse/bench/events/metadata/00225-3555306b-d4c2-41b1-916c-9f7bef01e495.metadata.json",
+   "s3://warehouse/bench/events/metadata/00226-0bfae645-139b-41b2-bd9d-c4a596903a7f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00227-203ee3af-86b0-4288-ae3c-e4465b00aa05.metadata.json",
+   "s3://warehouse/bench/events/metadata/00228-94ff31ac-1dff-4e62-b6bd-f1025518599e.metadata.json",
+   "s3://warehouse/bench/events/metadata/00229-5a799699-70ff-456b-98a1-b106c4c6f8c3.metadata.json",
+   "s3://warehouse/bench/events/metadata/00230-c81a8842-d7a6-4b8f-8185-639b2684ea2e.metadata.json",
+   "s3://warehouse/bench/events/metadata/00231-31167cb9-8e0c-44ee-83a7-6c11aa98c0dc.metadata.json",
+   "s3://warehouse/bench/events/metadata/00232-9e93de48-b538-423f-bdf1-c005ee9497da.metadata.json",
+   "s3://warehouse/bench/events/metadata/00233-952d38de-e293-40eb-add1-6f0c018efeae.metadata.json",
+   "s3://warehouse/bench/events/metadata/00234-61859703-2232-44cd-a280-4ccba5a10fe6.metadata.json",
+   "s3://warehouse/bench/events/metadata/00235-c8d57ad2-0b6f-4061-9ebf-85f6a88f17a7.metadata.json",
+   "s3://warehouse/bench/events/metadata/00236-f9042bfb-5689-4ac9-8960-ea3bcf08a822.metadata.json",
+   "s3://warehouse/bench/events/metadata/00237-7bfe75d9-b7df-45c9-9d8a-75ae19c1e2c9.metadata.json",
+   "s3://warehouse/bench/events/metadata/00238-159d46d6-2152-4546-aa2b-c12740037b4e.metadata.json",
+   "s3://warehouse/bench/events/metadata/00239-6ab87e08-5399-46d7-b984-c539fd77ef33.metadata.json",
+   "s3://warehouse/bench/events/metadata/00240-8668b92f-3e7c-4dc6-9ca5-a7a96627d789.metadata.json",
+   "s3://warehouse/bench/events/metadata/00241-f5dcdd3d-51b6-4548-bfd5-81098e59c886.metadata.json",
+   "s3://warehouse/bench/events/metadata/00242-b245cf0f-d106-4d15-8dbc-4f1f94933de5.metadata.json",
+   "s3://warehouse/bench/events/metadata/00243-8803a4ca-31a9-44cd-bffc-183d48883468.metadata.json",
+   "s3://warehouse/bench/events/metadata/00244-21fa602a-ec56-4922-8d3c-b3329116bf5f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00245-5683b9ca-d6bb-456f-9f21-d716410ee87f.metadata.json",
+   "s3://warehouse/bench/events/metadata/00246-58e7f673-3484-4556-9796-44e87b120342.metadata.json",
+   "s3://warehouse/bench/events/metadata/00247-5a0373a8-c6a5-48c5-a87c-d7bf41d434f0.metadata.json",
+   "s3://warehouse/bench/events/metadata/00248-b7881d9a-6f87-4928-83ca-7f0dab951b63.metadata.json",
+   "s3://warehouse/bench/events/metadata/00249-8f54d5f1-4a0c-4fad-88e0-0b098deb6a6b.metadata.json",
+   "s3://warehouse/bench/events/metadata/00250-49a58c0a-ed0e-4b41-8967-5dfa0efb7d1b.metadata.json",
+   "s3://warehouse/bench/events/metadata/00251-9209bdaa-aa07-44ac-9d64-306537868537.metadata.json",
+   "s3://warehouse/bench/events/metadata/00252-4b85ba02-28cd-46fc-b198-d5240fe68995.metadata.json"
+  ],
+  "missing": [],
+  "delete_after_commit_enabled": false,
+  "max_metadata_bytes": 91582,
+  "method": "all_retained_metadata_versions_including_uncommitted_candidates"
+ },
+ "cooldown_s": 120.0,
+ "warmup_s": 180.0,
+ "duration_s": 1500.0,
+ "decisions": {
+  "ok": true,
+  "n_decisions": 77,
+  "issues": []
+ },
+ "validation": {
+  "ok": true,
+  "incomplete_cost": [],
+  "runner_errors": [],
+  "footprint_errors": [],
+  "cpu_accounting_ok": true
+ },
+ "summary": {
+  "run_id": "stage4_G2_S2-S2-P4-mid-s105",
+  "n_ops": 33,
+  "n_k2": 9,
+  "n_k1_fail": 0,
+  "n_base_expired": 0,
+  "n_history_unresolved": 0,
+  "n_errors": 0,
+  "wasted_cpu_s": 173.4,
+  "useful_cpu_s": 289.02,
+  "wasted_cpu_base_expired_s": 0.0,
+  "wasted_share": 0.3749837809783314,
+  "background_cpu_s": 69.068,
+  "wasted_bytes": 1982635413,
+  "goodput_commits_per_min": 0.96,
+  "commit_lat_p50_ms": 36.606,
+  "commit_lat_p95_ms": 81.46274999999999,
+  "commit_lat_p99_ms": 82.68604,
+  "delay_p95_s": 264.2414262,
+  "sla_violations": 0,
+  "debt_mean": 0.9694136628579523,
+  "debt_max": 0.9764705882352941,
+  "orphan_bytes": 0,
+  "stream_freshness_p95_s": 9.737331402301788,
+  "detail": {
+   "stream_freshness": {
+    "complete": true,
+    "n_expected": 3360000,
+    "n_samples": 3360000,
+    "missing": 0,
+    "p95_s": 9.737331402301788,
+    "errors": [],
+    "unresolved_snapshots": {},
+    "n_snapshots": 168,
+    "observer_cpu_s": 11.480222097000038,
+    "clock": "producer UTC time.time \u2192 successful commit_attempts.responded_at"
+   },
+   "controlled_cpu_s": 462.42,
+   "debt_metric": "excess_data_file_share",
+   "debt_samples": [
+    {
+     "at": "2026-12-13 11:15:47.779274+00:00",
+     "excess_data_file_share": 0.975,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:16:15.408916+00:00",
+     "excess_data_file_share": 0.9751243781094527,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:16:43.402856+00:00",
+     "excess_data_file_share": 0.9753086419753086,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:17:11.404297+00:00",
+     "excess_data_file_share": 0.9754901960784313,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:17:39.402649+00:00",
+     "excess_data_file_share": 0.975669099756691,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:18:07.415205+00:00",
+     "excess_data_file_share": 0.9757869249394673,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:18:35.405106+00:00",
+     "excess_data_file_share": 0.9759615384615384,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:19:03.404136+00:00",
+     "excess_data_file_share": 0.9761336515513126,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:19:31.404542+00:00",
+     "excess_data_file_share": 0.976303317535545,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:19:59.407048+00:00",
+     "excess_data_file_share": 0.9764705882352941,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 1.0,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:20:27.598577+00:00",
+     "excess_data_file_share": 0.9746514575411914,
+     "partitions_ge_5_share": 0.95,
+     "sub_mib_file_share": 0.9987325728770595,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:20:55.404946+00:00",
+     "excess_data_file_share": 0.9748427672955975,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9987421383647799,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:21:23.405374+00:00",
+     "excess_data_file_share": 0.9750312109862672,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9987515605493134,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:21:51.406462+00:00",
+     "excess_data_file_share": 0.9752168525402726,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9987608426270136,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:22:19.435769+00:00",
+     "excess_data_file_share": 0.97539975399754,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.998769987699877,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:22:47.441447+00:00",
+     "excess_data_file_share": 0.9755201958384333,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9987760097919217,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:23:15.561179+00:00",
+     "excess_data_file_share": 0.9730820995962315,
+     "partitions_ge_5_share": 0.95,
+     "sub_mib_file_share": 0.9973082099596231,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:23:43.405899+00:00",
+     "excess_data_file_share": 0.9732977303070761,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9973297730307076,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:24:11.405688+00:00",
+     "excess_data_file_share": 0.9735099337748344,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9973509933774835,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:24:39.404641+00:00",
+     "excess_data_file_share": 0.973718791064389,
+     "partitions_ge_5_share": 1.0,
+     "sub_mib_file_share": 0.9973718791064389,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:25:07.726214+00:00",
+     "excess_data_file_share": 0.9735245449531164,
+     "partitions_ge_5_share": 0.9791666666666666,
+     "sub_mib_file_share": 0.9971318257032543,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:25:35.685065+00:00",
+     "excess_data_file_share": 0.9723151459222517,
+     "partitions_ge_5_share": 0.9416666666666667,
+     "sub_mib_file_share": 0.9956165647710232,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:26:03.444074+00:00",
+     "excess_data_file_share": 0.9725431872783434,
+     "partitions_ge_5_share": 0.9416666666666667,
+     "sub_mib_file_share": 0.9956526713190711,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:26:31.405560+00:00",
+     "excess_data_file_share": 0.9727675025530467,
+     "partitions_ge_5_share": 0.9416666666666667,
+     "sub_mib_file_share": 0.9956881879042324,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:26:59.406089+00:00",
+     "excess_data_file_share": 0.9729881823297692,
+     "partitions_ge_5_share": 0.9416666666666667,
+     "sub_mib_file_share": 0.9957231288688801,
+     "small_file_ratio": 1.0
+    },
+    {
+     "at": "2026-12-13 11:27:27.847348+00:00",
+     "excess_data_file_share": 0.9724074499885031,
+     "partitions_ge_5_share": 0.9166666666666666,
+     "sub_mib_file_share": 0.9955162106231318,
+     "small_file_ratio": 0.9994251552080938
+    },
+    {
+     "at": "2026-12-13 11:27:55.939342+00:00",
+     "excess_data_file_share": 0.9707138499084808,
+     "partitions_ge_5_share": 0.8583333333333333,
+     "sub_mib_file_share": 0.9949969493593654,
+     "small_file_ratio": 0.999267846247712
+    },
+    {
+     "at": "2026-12-13 11:28:23.433375+00:00",
+     "excess_data_file_share": 0.970968912543849,
+     "partitions_ge_5_share": 0.9291666666666667,
+     "sub_mib_file_share": 0.9950405225595742,
+     "small_file_ratio": 0.9992742228135962
+    },
+    {
+     "at": "2026-12-13 11:28:51.433513+00:00",
+     "excess_data_file_share": 0.9712195706919294,
+     "partitions_ge_5_share": 0.9291666666666667,
+     "sub_mib_file_share": 0.9950833433265379,
+     "small_file_ratio": 0.9992804892672983
+    },
+    {
+     "at": "2026-12-13 11:29:19.431403+00:00",
+     "excess_data_file_share": 0.9714659374628463,
+     "partitions_ge_5_share": 0.9291666666666667,
+     "sub_mib_file_share": 0.9951254309832362,
+     "small_file_ratio": 0.9992866484365711
+    },
+    {
+     "at": "2026-12-13 11:29:47.435521+00:00",
+     "excess_data_file_share": 0.9716278519919612,
+     "partitions_ge_5_share": 0.9291666666666667,
+     "sub_mib_file_share": 0.9951530913819601,
+     "small_file_ratio": 0.999290696299799
+    },
+    {
+     "at": "2026-12-13 11:30:15.412766+00:00",
+     "excess_data_file_share": 0.9718673074668854,
+     "partitions_ge_5_share": 0.9291666666666667,
+     "sub_mib_file_share": 0.9951939983589263,
+     "small_file_ratio": 0.9992966826866722
+    },
+    {
+     "at": "2026-12-13 11:30:43.591019+00:00",
+     "excess_data_file_share": 0.970410553569227,
+     "partitions_ge_5_share": 0.8791666666666667,
+     "sub_mib_file_share": 0.9939588213537172,
+     "small_file_ratio": 0.9990136851189743
+    },
+    {
+     "at": "2026-12-13 11:31:11.404941+00:00",
+     "excess_data_file_share": 0.9706709030917756,
+     "partitions_ge_5_share": 0.8958333333333334,
+     "sub_mib_file_share": 0.9940119760479041,
+     "small_file_ratio": 0.9990223634363925
+    },
+    {
+     "at": "2026-12-13 11:31:39.404665+00:00",
+     "excess_data_file_share": 0.9709267110841914,
+     "partitions_ge_5_share": 0.8958333333333334,
+     "sub_mib_file_share": 0.9940642035130224,
+     "small_file_ratio": 0.999030890369473
+    },
+    {
+     "at": "2026-12-13 11:32:07.559424+00:00",
+     "excess_data_file_share": 0.9710947850174636,
+     "partitions_ge_5_share": 0.8958333333333334,
+     "sub_mib_file_share": 0.9940985186077321,
+     "small_file_ratio": 0.9990364928339155
+    },
+    {
+     "at": "2026-12-13 11:32:35.696377+00:00",
+     "excess_data_file_share": 0.9709372729474449,
+     "partitions_ge_5_share": 0.8833333333333333,
+     "sub_mib_file_share": 0.9937030758052797,
+     "small_file_ratio": 0.9990312424315815
+    },
+    {
+     "at": "2026-12-13 11:33:03.720294+00:00",
+     "excess_data_file_share": 0.9694267515923567,
+     "partitions_ge_5_share": 0.8333333333333334,
+     "sub_mib_file_share": 0.9921019108280255,
+     "small_file_ratio": 0.9989808917197452
+    },
+    {
+     "at": "2026-12-13 11:33:31.399823+00:00",
+     "excess_data_file_share": 0.9697046200454431,
+     "partitions_ge_5_share": 0.8416666666666667,
+     "sub_mib_file_share": 0.9921736935117395,
+     "small_file_ratio": 0.9989901540015148
+    },
+    {
+     "at": "2026-12-13 11:33:59.738445+00:00",
+     "excess_data_file_share": 0.968843307802155,
+     "partitions_ge_5_share": 0.8166666666666667,
+     "sub_mib_file_share": 0.9915617291964169,
+     "small_file_ratio": 0.9989614435934052
+    },
+    {
+     "at": "2026-12-13 11:34:27.436350+00:00",
+     "excess_data_file_share": 0.9690362533866598,
+     "partitions_ge_5_share": 0.8291666666666667,
+     "sub_mib_file_share": 0.9916139852922203,
+     "small_file_ratio": 0.9989678751128886
+    },
+    {
+     "at": "2026-12-13 11:34:55.674489+00:00",
+     "excess_data_file_share": 0.9686069326357096,
+     "partitions_ge_5_share": 0.8041666666666667,
+     "sub_mib_file_share": 0.9912361020274689,
+     "small_file_ratio": 0.9989535644211903
+    },
+    {
+     "at": "2026-12-13 11:35:23.765426+00:00",
+     "excess_data_file_share": 0.96652252754917,
+     "partitions_ge_5_share": 0.7708333333333334,
+     "sub_mib_file_share": 0.9905147161389315,
+     "small_file_ratio": 0.998884084251639
+    },
+    {
+     "at": "2026-12-13 11:35:51.399877+00:00",
+     "excess_data_file_share": 0.9668554067117802,
+     "partitions_ge_5_share": 0.8166666666666667,
+     "sub_mib_file_share": 0.990609031901671,
+     "small_file_ratio": 0.998895180223726
+    },
+    {
+     "at": "2026-12-13 11:36:19.399788+00:00",
+     "excess_data_file_share": 0.9671817311636811,
+     "partitions_ge_5_share": 0.8166666666666667,
+     "sub_mib_file_share": 0.9907014904963763,
+     "small_file_ratio": 0.998906057705456
+    },
+    {
+     "at": "2026-12-13 11:36:47.400567+00:00",
+     "excess_data_file_share": 0.9673957342752344,
+     "partitions_ge_5_share": 0.8166666666666667,
+     "sub_mib_file_share": 0.9907621247113164,
+     "small_file_ratio": 0.9989131911425078
+    },
+    {
+     "at": "2026-12-13 11:37:15.401073+00:00",
+     "excess_data_file_share": 0.9677115565720436,
+     "partitions_ge_5_share": 0.8166666666666667,
+     "sub_mib_file_share": 0.9908516076954124,
+     "small_file_ratio": 0.9989237185524015
+    },
+    {
+     "at": "2026-12-13 11:37:43.746646+00:00",
+     "excess_data_file_share": 0.9675631842140829,
+     "partitions_ge_5_share": 0.8041666666666667,
+     "sub_mib_file_share": 0.9908095688606569,
+     "small_file_ratio": 0.9989187728071361
+    },
+    {
+     "at": "2026-12-13 11:38:11.691090+00:00",
+     "excess_data_file_share": 0.9656701473322844,
+     "partitions_ge_5_share": 0.7666666666666667,
+     "sub_mib_file_share": 0.9888427978829925,
+     "small_file_ratio": 0.9988556715777428
+    },
+    {
+     "at": "2026-12-13 11:38:39.402379+00:00",
+     "excess_data_file_share": 0.9660201047713436,
+     "partitions_ge_5_share": 0.775,
+     "sub_mib_file_share": 0.9889565340506867,
+     "small_file_ratio": 0.9988673368257115
+    },
+    {
+     "at": "2026-12-13 11:39:07.400116+00:00",
+     "excess_data_file_share": 0.9662494726480101,
+     "partitions_ge_5_share": 0.775,
+     "sub_mib_file_share": 0.9890310786106032,
+     "small_file_ratio": 0.9988749824216003
+    },
+    {
+     "at": "2026-12-13 11:39:35.401052+00:00",
+     "excess_data_file_share": 0.9665877766949742,
+     "partitions_ge_5_share": 0.775,
+     "sub_mib_file_share": 0.9891410274258666,
+     "small_file_ratio": 0.9988862592231658
+    },
+    {
+     "at": "2026-12-13 11:40:03.401327+00:00",
+     "excess_data_file_share": 0.9669193659545141,
+     "partitions_ge_5_share": 0.775,
+     "sub_mib_file_share": 0.9892487939352171,
+     "small_file_ratio": 0.9988973121984838
+    },
+    {
+     "at": "2026-12-13 11:40:31.542790+00:00",
+     "excess_data_file_share": 0.9648506151142355,
+     "partitions_ge_5_share": 0.725,
+     "sub_mib_file_share": 0.9874048037492678,
+     "small_file_ratio": 0.9988283538371412
+    },
+    {
+     "at": "2026-12-13 11:40:59.399998+00:00",
+     "excess_data_file_share": 0.9652173913043478,
+     "partitions_ge_5_share": 0.7416666666666667,
+     "sub_mib_file_share": 0.9875362318840579,
+     "small_file_ratio": 0.998840579710145
+    },
+    {
+     "at": "2026-12-13 11:41:27.400294+00:00",
+     "excess_data_file_share": 0.9654576856649395,
+     "partitions_ge_5_share": 0.7416666666666667,
+     "sub_mib_file_share": 0.98762233736327,
+     "small_file_ratio": 0.9988485895221646
+    },
+    {
+     "at": "2026-12-13 11:41:55.401285+00:00",
+     "excess_data_file_share": 0.9658119658119658,
+     "partitions_ge_5_share": 0.7416666666666667,
+     "sub_mib_file_share": 0.9877492877492877,
+     "small_file_ratio": 0.9988603988603989
+    },
+    {
+     "at": "2026-12-13 11:42:23.401717+00:00",
+     "excess_data_file_share": 0.9661590524534687,
+     "partitions_ge_5_share": 0.7416666666666667,
+     "sub_mib_file_share": 0.9878736604624929,
+     "small_file_ratio": 0.9988719684151156
+    },
+    {
+     "at": "2026-12-13 11:42:51.429124+00:00",
+     "excess_data_file_share": 0.9636473795819449,
+     "partitions_ge_5_share": 0.6916666666666667,
+     "sub_mib_file_share": 0.9869736443501969,
+     "small_file_ratio": 0.9987882459860649
+    },
+    {
+     "at": "2026-12-13 11:43:19.680360+00:00",
+     "excess_data_file_share": 0.9634980988593156,
+     "partitions_ge_5_share": 0.725,
+     "sub_mib_file_share": 0.9867680608365019,
+     "small_file_ratio": 0.9987832699619772
+    },
+    {
+     "at": "2026-12-13 11:43:47.417738+00:00",
+     "excess_data_file_share": 0.9637626453268912,
+     "partitions_ge_5_share": 0.7375,
+     "sub_mib_file_share": 0.986863958930998,
+     "small_file_ratio": 0.998792088177563
+    },
+    {
+     "at": "2026-12-13 11:44:15.684819+00:00",
+     "excess_data_file_share": 0.9634034766697164,
+     "partitions_ge_5_share": 0.7208333333333333,
+     "sub_mib_file_share": 0.986581274778896,
+     "small_file_ratio": 0.9987801158889905
+    },
+    {
+     "at": "2026-12-13 11:44:43.412162+00:00",
+     "excess_data_file_share": 0.9634034766697164,
+     "partitions_ge_5_share": 0.7208333333333333,
+     "sub_mib_file_share": 0.986581274778896,
+     "small_file_ratio": 0.9987801158889905
+    },
+    {
+     "at": "2026-12-13 11:45:11.445067+00:00",
+     "excess_data_file_share": 0.9632240269690469,
+     "partitions_ge_5_share": 0.7125,
+     "sub_mib_file_share": 0.9865154765553172,
+     "small_file_ratio": 0.9987741342323015
+    },
+    {
+     "at": "2026-12-13 11:45:39.738169+00:00",
+     "excess_data_file_share": 0.9623765480482834,
+     "partitions_ge_5_share": 0.6875,
+     "sub_mib_file_share": 0.9858912055181063,
+     "small_file_ratio": 0.9987458849349428
+    },
+    {
+     "at": "2026-12-13 11:46:07.677297+00:00",
+     "excess_data_file_share": 0.9611964430072757,
+     "partitions_ge_5_share": 0.6708333333333333,
+     "sub_mib_file_share": 0.9852869846402587,
+     "small_file_ratio": 0.9987065481002425
+    },
+    {
+     "at": "2026-12-13 11:46:35.412977+00:00",
+     "excess_data_file_share": 0.9611964430072757,
+     "partitions_ge_5_share": 0.6708333333333333,
+     "sub_mib_file_share": 0.9852869846402587,
+     "small_file_ratio": 0.9987065481002425
+    },
+    {
+     "at": "2026-12-13 11:47:03.442411+00:00",
+     "excess_data_file_share": 0.9610579263345773,
+     "partitions_ge_5_share": 0.6666666666666666,
+     "sub_mib_file_share": 0.9852344637351939,
+     "small_file_ratio": 0.9987019308778192
+    },
+    {
+     "at": "2026-12-13 11:47:31.409907+00:00",
+     "excess_data_file_share": 0.9610579263345773,
+     "partitions_ge_5_share": 0.6666666666666666,
+     "sub_mib_file_share": 0.9852344637351939,
+     "small_file_ratio": 0.9987019308778192
+    },
+    {
+     "at": "2026-12-13 11:47:59.672007+00:00",
+     "excess_data_file_share": 0.9607329842931938,
+     "partitions_ge_5_share": 0.6541666666666667,
+     "sub_mib_file_share": 0.9849476439790575,
+     "small_file_ratio": 0.9986910994764397
+    },
+    {
+     "at": "2026-12-13 11:48:27.410681+00:00",
+     "excess_data_file_share": 0.9607329842931938,
+     "partitions_ge_5_share": 0.6541666666666667,
+     "sub_mib_file_share": 0.9849476439790575,
+     "small_file_ratio": 0.9986910994764397
+    },
+    {
+     "at": "2026-12-13 11:48:52.242444+00:00",
+     "excess_data_file_share": 0.9607329842931938,
+     "partitions_ge_5_share": 0.6541666666666667,
+     "sub_mib_file_share": 0.9849476439790575,
+     "small_file_ratio": 0.9986910994764397
+    }
+   ],
+   "outcomes": {
+    "data_conflict": 9,
+    "committed": 24
+   },
+   "per_op": {
+    "cdc_merge": {
+     "op_type": "cow_dml",
+     "n": 23,
+     "outcomes": {
+      "data_conflict": 9,
+      "committed": 14
+     },
+     "d_exec_s": {
+      "n": 23,
+      "max": 20.3,
+      "p50": 7.5,
+      "p95": 18.28
+     },
+     "d_hist_s": {
+      "n": 23,
+      "max": 50.9,
+      "p50": 15.0,
+      "p95": 47.629999999999995
+     },
+     "cpu_s": {
+      "n": 23,
+      "max": 30.0,
+      "p50": 15.4,
+      "p95": 27.049999999999997
+     },
+     "attempts_max": 1
+    },
+    "compaction": {
+     "op_type": "rewrite_data",
+     "n": 10,
+     "outcomes": {
+      "committed": 10
+     },
+     "d_exec_s": {
+      "n": 10,
+      "max": 6.9,
+      "p50": 5.3,
+      "p95": 6.539999999999999
+     },
+     "d_hist_s": {
+      "n": 10,
+      "max": 12.4,
+      "p50": 10.8,
+      "p95": 12.04
+     },
+     "cpu_s": {
+      "n": 10,
+      "max": 14.3,
+      "p50": 8.0,
+      "p95": 13.759999999999998
+     },
+     "attempts_max": 1
+    }
+   },
+   "background_expire": {
+    "n": 27,
+    "d_exec_max_s": 8.932056,
+    "d_exec_p50_s": 1.769014,
+    "late_max_s": 9.3,
+    "outcomes": {
+     "committed": 27
+    },
+    "cpu_s": 69.068
+   },
+   "d_hist_max_s": 50.917988,
+   "max_snapshots": 75,
+   "observed_max_metadata_bytes": 91582,
+   "max_metadata_bytes": 91582,
+   "metadata_inventory_complete": true,
+   "health_coverage": {
+    "ok": true,
+    "samples": 72,
+    "interval_s": 30.0,
+    "jitter_budget_s": 1.0,
+    "max_gap_s": 28.441259,
+    "missed_intervals": 0,
+    "gaps_s": [
+     27.629642,
+     27.99394,
+     28.001441,
+     27.998352,
+     28.012556,
+     27.989901,
+     27.99903,
+     28.000406,
+     28.002506,
+     28.191529,
+     27.806369,
+     28.000428,
+     28.001088,
+     28.029307,
+     28.005678,
+     28.119732,
+     27.84472,
+     27.999789,
+     27.998953,
+     28.321573,
+     27.958851,
+     27.759009,
+     27.961486,
+     28.000529,
+     28.441259,
+     28.091994,
+     27.494033,
+     28.000138,
+     27.99789,
+     28.004118,
+     27.977245,
+     28.178253,
+     27.813922,
+     27.999724,
+     28.154759,
+     28.136953,
+     28.023917,
+     27.679529,
+     28.338622,
+     27.697905,
+     28.238139,
+     28.090937,
+     27.634451,
+     27.999911,
+     28.000779,
+     28.000506,
+     28.345573,
+     27.944444,
+     27.711289,
+     27.997737,
+     28.000936,
+     28.000275,
+     28.141463,
+     27.857208,
+     28.000296,
+     28.000991,
+     28.000432,
+     28.027407,
+     28.251236,
+     27.737378,
+     28.267081,
+     27.727343,
+     28.032905,
+     28.293102,
+     27.939128,
+     27.73568,
+     28.029434,
+     27.967496,
+     28.2621,
+     27.738674,
+     24.831763,
+     0.411483,
+     0.005129
+    ]
+   },
+   "policy": "P4",
+   "scenario": "S2_compaction_vs_cdc_merge"
+  }
+ }
+}
