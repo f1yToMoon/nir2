@@ -1,0 +1,111 @@
+2026-12-14T18:12:12+00:00
+pytest -vv tests/integration -k test_stage3_health_native_metadata or test_stage3_executor_session_ownership or test_stage3_invariants_detect_injected_faults or test_successful_commit_responses_identical or test_fail_open_under_load
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace
+configfile: pyproject.toml
+collecting ... collected 236 items / 230 deselected / 6 selected
+
+tests/integration/test_proxy_stage2.py::test_successful_commit_responses_identical PASSED [ 16%]
+tests/integration/test_proxy_stage2.py::test_fail_open_under_load FAILED [ 33%]
+tests/integration/test_runner_health_stage3.py::test_stage3_health_native_metadata[2] PASSED [ 50%]
+tests/integration/test_runner_health_stage3.py::test_stage3_health_native_metadata[3] PASSED [ 66%]
+tests/integration/test_runner_sessions_stage3.py::test_stage3_executor_session_ownership PASSED [ 83%]
+tests/integration/test_runner_stage3.py::test_stage3_invariants_detect_injected_faults PASSED [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_fail_open_under_load ___________________________
+
+    def test_fail_open_under_load() -> None:
+        """Commits from 4 writers run continuously; holds are armed on their slots; the advisor
+        component is switched to down / error / slow. Expect: every commit succeeds, nothing is held
+        while the advisor is faulty, holds apply again after recovery."""
+        import pyarrow as pa
+        from pyiceberg.schema import Schema
+        from pyiceberg.types import LongType, NestedField
+
+        schema = Schema(NestedField(1, "id", LongType(), required=False))
+        data = pa.table({"id": pa.array([1], pa.int64())})
+        slots = [f"fo-{i}" for i in range(4)]
+        stop = threading.Event()
+        phase = {"name": "none"}
+        log: list[dict[str, Any]] = []
+        errors: list[str] = []
+
+        def writer(slot: str) -> None:
+            cat = _pyiceberg(PROXY_URL, slot)
+            cat.create_namespace_if_not_exists(NS)
+            tbl = cat.create_table(f"{NS}.fo_{slot.replace('-', '_')}_{int(time.time())}", schema)
+            while not stop.is_set():
+                ph = phase["name"]
+                t0 = time.perf_counter()
+                try:
+                    tbl.append(data)
+                    log.append({"slot": slot, "phase": ph, "ms": (time.perf_counter() - t0) * 1000})
+                except Exception as exc:          # recorded, asserted below
+                    errors.append(f"{slot} {ph}: {exc!r}"[:300])
+
+        threads = [threading.Thread(target=writer, args=(s,), daemon=True) for s in slots]
+        for t in threads:
+            t.start()
+        time.sleep(3)
+        fo_before = {r: _metric("capl_fail_open_total", {"stage": "advisor", "reason": r})
+                     for r in ("AdvisorUnavailable", "RuntimeError", "TimeoutError")}
+        held_before = len([e for e in requests.get(f"{ADV_URL}/_capl/debug/last-commits", timeout=10).json()
+                           if e.get("held")])
+        for fault in ("down", "error", "slow"):
+            requests.put(f"{ADV_URL}/v1/debug/advisor", json={"fault": fault}, timeout=10).raise_for_status()
+            phase["name"] = fault
+            t_end = time.time() + 8
+            while time.time() < t_end:            # keep re-arming 5 s holds on all slots
+                for s in slots:
+                    requests.post(f"{ADV_URL}/v1/debug/hold", json={"slot": s, "max_ms": 5000}, timeout=10)
+                time.sleep(0.5)
+        requests.post(f"{ADV_URL}/v1/debug/run-stop", timeout=10)
+        requests.put(f"{ADV_URL}/v1/debug/advisor", json={"fault": "none"}, timeout=10)
+        phase["name"] = "recovered"
+        for s in slots:
+            requests.post(f"{ADV_URL}/v1/debug/hold", json={"slot": s, "max_ms": 300}, timeout=10)
+        time.sleep(3)
+        stop.set()
+        for t in threads:
+            t.join(timeout=30)
+        fo_after = {r: _metric("capl_fail_open_total", {"stage": "advisor", "reason": r}) for r in fo_before}
+        by_phase: dict[str, list[float]] = {}
+        for e in log:
+            by_phase.setdefault(e["phase"], []).append(e["ms"])
+        recent = requests.get(f"{ADV_URL}/_capl/debug/last-commits", timeout=10).json()
+        rep = {
+            "writers": len(slots), "errors": errors,
+            "commits_by_phase": {k: len(v) for k, v in by_phase.items()},
+            "max_append_ms_by_phase": {k: round(max(v), 1) for k, v in by_phase.items()},
+            "fail_open_increments": {k: fo_after[k] - fo_before[k] for k in fo_before},
+            "held_commits_total_in_debug_log": len([e for e in recent if e.get("held")]) - held_before,
+        }
+        _save("fail_open.json", rep)
+        assert not errors, errors[:5]
+        for fault in ("down", "error", "slow"):
+            assert len(by_phase.get(fault, [])) >= 10, rep
+            # a 5 s hold would show up as ≥ 5000 ms appends; fail-open adds at most the 20 ms timeout
+            assert max(by_phase[fault]) < 3000, rep
+        assert all(v >= 10 for v in rep["fail_open_increments"].values()), rep
+>       assert rep["held_commits_total_in_debug_log"] >= 1        # holds work again after recovery
+E       assert 0 >= 1
+
+tests/integration/test_proxy_stage2.py:732: AssertionError
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+../usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_proxy_stage2.py::test_fail_open_under_load - assert 0 >= 1
+===== 1 failed, 5 passed, 230 deselected, 2 warnings in 313.79s (0:05:13) ======
