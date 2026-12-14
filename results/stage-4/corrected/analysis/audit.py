@@ -25,6 +25,7 @@ def main() -> None:
     p1_retries = {}
     s4_attempts = {}
     clocks = {}
+    attempt_sources: Counter[str] = Counter()
     for rid in sorted(manifest):
         path = EVIDENCE / rid
         run, = read_json(path, "runs")
@@ -32,11 +33,20 @@ def main() -> None:
         ops = read_json(path, "ops")
         decisions = read_json(path, "decisions")
         requests = read_json(path, "commit_attempts")
+        attempt_sources.update(str(x["observation_source"]) for x in requests)
+        if run["params"]["routing"] != "proxy" or run["policy_params"]:
+            raise ValueError(f"{rid}: unexpected routing or policy overrides")
         attempts = Counter(x["op_id"] for x in requests if x["op_id"])
         conflicts = Counter(x["op_id"] for x in requests if x["op_id"] and x["http_status"] == 409)
         clocks[rid] = (run["started_at"], run["finished_at"])
+        journal = {entry.snapshot_id: entry for entries in observations(path).values() for entry in entries}
         for d in decisions:
             d["at"] = datetime.fromisoformat(d["at"])
+            at = d["at"].timestamp()
+            used = d["features"]["conflict_snapshot_ids"]
+            if any(journal[s].committed_at >= at or journal[s].available_at > at for s in used):
+                raise ValueError(f"{rid}: forward observation in decision {d['decision_id']}")
+            totals.update(decision_history_references=len(used))
         decisions.sort(key=lambda decision: (decision["at"], decision["decision_id"]))
         timed_ops = []
         for op in ops:
@@ -78,7 +88,6 @@ def main() -> None:
             continue
         by_op = {op["op_id"]: op for op in ops}
         archive = Run(path, run, summary)
-        journal = {entry.snapshot_id: entry for entries in observations(path).values() for entry in entries}
         cohort = [op for op in ops if op["controlled"] and op["in_metrics"]]
         totals.update(p0_intents=len(cohort), p0_k2=sum(op["outcome"] == "data_conflict" for op in cohort),
                       p0_load_starts=sum(start_phase(archive, op["started_at"]) == "load" for op in cohort))
@@ -96,7 +105,8 @@ def main() -> None:
                 raise ValueError(f"{rid}: incorrect start phase in {score['op_id']}")
             totals.update(scores=1, observations=len(snapshots), scored_with_history=bool(snapshots),
                           scores_in_load=phase == "load")
-    if len(manifest) != 45 or scores_by_run or not totals["observations"] or totals["p2_runs"] != 5:
+    if (len(manifest) != 45 or scores_by_run or not totals["observations"]
+            or not totals["decision_history_references"] or totals["p2_runs"] != 5):
         raise ValueError("unexpected archive coverage")
     pairs = loads((SCORES / "metrics.json").read_text())["comparison"]["pairs"]["P0_minus_P4"]
     split = next(r for r in pairs if r["scenario"] == "S4" and r["seed"] == 105)
@@ -110,7 +120,8 @@ def main() -> None:
             "without_seed_105": fmean(r["difference"] for r in block if r["seed"] != 105),
         }
     print(dumps({"counts": totals, "s4_retries": p1_retries, "s4_attempts": s4_attempts,
-                 "pause_sensitivity": sensitivity, "attempt_mismatches": mismatches}, indent=2))
+                 "pause_sensitivity": sensitivity, "attempt_sources": attempt_sources,
+                 "attempt_mismatches": mismatches}, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,64 @@
+2026-12-14T18:35:48+00:00
+Implementation: 5a79ab95743baa759a6b1455713f677e272b94af
+Tests: 5957f50584879e34fb288c5fe3e88bf8e25bfc90
+/nir-runner-1 nir/spark:dev sha256:e08a8356e5b7502461ffea19cc309cd35a3718a66ca08aa6fe8f520257d7f7ef
+/nir-capl-1 nir/capl:dev sha256:91483e714898feb8600c31e052850441a23c557a9f3069985a9818269c740f7d
+/nir-catalog-1 apache/iceberg-rest-fixture:latest@sha256:db8de90b5b7693d4ac334c336f91d9bbe320d7b19f4f514d26de84cdfbcbfe8d sha256:7ea2ad86a944938e5508721416e7c3f2b9b0b1bdfd63392d475bdaacba9a3cee
+/nir-flink-jobmanager-1 nir/flink:dev sha256:1a65d2a8311eae563b497299917f3a5d604a692320adcbe8506407e01a37591b
+/nir-kafka-1 apache/kafka:3.9.1 sha256:44a48f9d78af26959fa4d61accb9be35f939a79bfdae05cad6df4baca8e22eeb
+/nir-s3-1 chrislusf/seaweedfs:4.48 sha256:7b5ca1f11aa4c91593612d2d4a9e253ec9152a4bd13a19e551290a042a4c52f5
+/nir-postgres-1 postgres:16 sha256:066167ff39c2a612402ce99b734ea1cff92a9d1f2ac52f697a5f0384f0d88d6b
+/nir-spark-master-1 nir/spark:dev sha256:e08a8356e5b7502461ffea19cc309cd35a3718a66ca08aa6fe8f520257d7f7ef
+/nir-spark-worker-1-1 nir/spark:dev sha256:e08a8356e5b7502461ffea19cc309cd35a3718a66ca08aa6fe8f520257d7f7ef
+/nir-spark-worker-2-1 nir/spark:dev sha256:e08a8356e5b7502461ffea19cc309cd35a3718a66ca08aa6fe8f520257d7f7ef
+pytest -vv tests/integration -k test_stage3_health_native_metadata or test_stage3_executor_session_ownership or test_stage3_invariants_detect_injected_faults or test_successful_commit_responses_identical
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace
+configfile: pyproject.toml
+collecting ... collected 236 items / 231 deselected / 5 selected
+
+tests/integration/test_proxy_stage2.py::test_successful_commit_responses_identical PASSED [ 20%]
+tests/integration/test_runner_health_stage3.py::test_stage3_health_native_metadata[2] PASSED [ 40%]
+tests/integration/test_runner_health_stage3.py::test_stage3_health_native_metadata[3] PASSED [ 60%]
+tests/integration/test_runner_sessions_stage3.py::test_stage3_executor_session_ownership PASSED [ 80%]
+tests/integration/test_runner_stage3.py::test_stage3_invariants_detect_injected_faults PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+../usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========== 5 passed, 231 deselected, 2 warnings in 278.76s (0:04:38) ===========
+pytest -vv tests/integration/test_proxy_stage2.py::test_fail_open_under_load
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/integration/test_proxy_stage2.py::test_fail_open_under_load PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+../usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464
+  /usr/local/lib/python3.10/dist-packages/_pytest/config/__init__.py:1464: PytestConfigWarning: Unknown config option: asyncio_mode
+
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 2 warnings in 31.39s ========================
+2026-12-14T18:40:59+00:00
